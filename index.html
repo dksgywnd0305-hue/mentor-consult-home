@@ -62,5 +62,5 @@ const 준비=과목.filter(x=>!x.링크);
 $("#big").innerHTML=과목.filter(x=>x.링크).map((x,i)=>`<a class="card${i?"":" key"}" ${열기(x)}><img src="${x.그림}" alt=""><div class="tx"><span class="k">${x.분야}</span><h3>${x.이름}</h3><p>${x.설명}</p></div></a>`).join("");
 $("#soon").innerHTML=준비.map(x=>`<li>${x.이름}<span class="wait">준비 중</span></li>`).join("");$("#soon").hidden=!준비.length;
 $("#tools").innerHTML=도구.map(x=>{const t=`<div class="im">${x.링크?`<img src="${x.그림}" alt="">`:'<span class="wait">준비 중</span>'}</div><span class="k">${x.언제}</span><h3>${x.이름}</h3><p>${x.설명}</p>`;return x.링크?`<a class="tool" ${열기(x)}>${t}</a>`:`<div class="tool">${t}</div>`}).join("");
-$("#mail").textContent=나.이름;$("#admin").hidden=!나.관리자;$("#out").onclick=나가기;$("#me").hidden=false;
+$("#mail").textContent=나.이름;$("#admin").hidden=!나.관리자;$("#out").onclick=나가기;$("#me").hidden=!나.이름;
 </script></body></html>

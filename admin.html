@@ -16,12 +16,13 @@ output{display:block;margin-top:14px;font-weight:700;color:#5dd6f3;min-height:1.
 progress{width:100%;height:12px;margin-top:14px;accent-color:#5dd6f3}
 </style></head><body><main>
 <a href="./">홈으로</a><h1>관리</h1>
-<section><h2>공용 비밀번호</h2><p id="now">확인하고 있습니다</p>
+<section id="pw"><h2>공용 비밀번호</h2><p id="now">확인하고 있습니다</p>
 <form id="add"><label>새 비밀번호 (8자 이상)<input type="text" name="p" required minlength="8" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false"></label><button>저장</button></form><output id="o1"></output></section>
 <section><h2>작품 올리기</h2><p>멘토상담홈_관리자 폴더 안의 잠금자료 폴더를 골라 주세요. 바뀐 그림만 올라갑니다.</p>
 <input type="file" id="dir" webkitdirectory multiple hidden><button id="pick">잠금자료 폴더 고르기</button><button id="send" hidden></button><progress id="bar" hidden></progress><output id="o2"></output></section>
 </main><script type="module">
 import { 입장, 요청, 문서길, 계정만들기, 가짜메일, 공용 } from "./auth.js";
+import { 공개 } from "./config.js";
 const 나 = await 입장(true), $ = s => document.querySelector(s), 저장 = w => 요청(문서길 + ":commit", { writes: w });
 const 말 = (o, t, bad) => { o.textContent = t; o.className = bad ? "bad" : ""; }, 실패 = "저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
 const 길 = (모음, id) => `${문서길}/${모음}/${id}`, 글자 = v => ({ stringValue: v }), 켬 = v => ({ booleanValue: v });
@@ -37,7 +38,8 @@ $("#add").onsubmit = async e => {
   } catch { 말($("#o1"), 실패, 1); }
   b.disabled = false;
 };
-await 안내().catch(() => 말($("#o1"), "불러오지 못했습니다. 새로고침해 주세요.", 1));
+if (공개) $("#pw").innerHTML = "<h2>공용 비밀번호</h2><p>지금은 비밀번호 없이 누구나 볼 수 있습니다.</p>";
+else await 안내().catch(() => 말($("#o1"), "불러오지 못했습니다. 새로고침해 주세요.", 1));
 
 // 작품 올리기
 const 종류 = { webp: "image/webp", mp4: "video/mp4", png: "image/png", jpg: "image/jpeg", js: "text/javascript; charset=utf-8" }, 문서 = id => `${문서길}/locked/${id.replaceAll("/", "~")}`;

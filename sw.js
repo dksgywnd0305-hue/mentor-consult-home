@@ -1,5 +1,5 @@
 // locked/ 로 시작하는 주소는 인터넷에 파일이 없습니다.
-// 로그인한 멘토의 화면이 부를 때만 저장소에서 받아 옵니다.
+// 이 홈의 화면이 부를 때만 저장소에서 받아 옵니다.
 const 뿌리 = new URL("locked/", self.registration.scope).href;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -42,7 +42,7 @@ function 보내기() {
 async function 받기(L) {
   const { 토큰, 저장소, 문서길 } = L[0].열쇠;
   try {
-    const r = await fetch(저장소 + 문서길 + ":batchGet", { method: "POST", headers: { Authorization: "Bearer " + 토큰, "Content-Type": "application/json" }, body: JSON.stringify({ documents: L.map(x => `${문서길}/locked/${x.id.replaceAll("/", "~")}`) }) });
+    const r = await fetch(저장소 + 문서길 + ":batchGet", { method: "POST", headers: { ...(토큰 && { Authorization: "Bearer " + 토큰 }), "Content-Type": "application/json" }, body: JSON.stringify({ documents: L.map(x => `${문서길}/locked/${x.id.replaceAll("/", "~")}`) }) });
     if (!r.ok) throw Object.assign(new Error(), { status: r.status });
     const 찾음 = new Map((await r.json()).filter(x => x.found).map(x => [x.found.name.split("/").pop(), x.found.fields]));
     for (const x of L) { const f = 찾음.get(x.id.replaceAll("/", "~")); x.ok(f && { t: f.t.stringValue, d: Uint8Array.from(atob(f.d.bytesValue), c => c.charCodeAt(0)) }); }

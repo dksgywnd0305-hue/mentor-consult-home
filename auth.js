@@ -1,5 +1,5 @@
 // 로그인 확인. 각 화면에서 await 입장() 을 부르면 멘토로 확인될 때까지 기다립니다.
-import { firebaseConfig, 저장소, 계정소, 시험로그인 } from "./config.js";
+import { firebaseConfig, 저장소, 계정소, 시험로그인, 공개 } from "./config.js";
 const 뿌리 = new URL("./", import.meta.url), SDK = "https://www.gstatic.com/firebasejs/12.6.0/";
 export const 문서길 = `projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 let auth, F, 나 = null, 판 = "";
@@ -60,13 +60,15 @@ export async function 나가기() { 나 = null; await 비우기(); await F.signO
 navigator.serviceWorker?.addEventListener("message", async e => {
   if (e.data !== "열쇠") return;
   let 답 = null;
-  try { if (나 && auth.currentUser) 답 = { 토큰: await auth.currentUser.getIdToken(), 저장소, 문서길, 판 }; } catch {}
+  try { if (나 && 공개) 답 = { 토큰: null, 저장소, 문서길, 판 }; else if (나 && auth.currentUser) 답 = { 토큰: await auth.currentUser.getIdToken(), 저장소, 문서길, 판 }; } catch {}
   e.ports[0].postMessage(답);
 });
 navigator.serviceWorker?.startMessages();
 async function 일꾼() {
   if (!navigator.serviceWorker) throw new Error("이 브라우저는 지원하지 않습니다");
-  const 등록 = await navigator.serviceWorker.register(new URL("sw.js", 뿌리), { scope: 뿌리.pathname });
+  const 등록 = await navigator.serviceWorker.register(new URL("sw.js?2", 뿌리), { scope: 뿌리.pathname });
+  const 새것 = 등록.installing || 등록.waiting;
+  if (새것) await new Promise(ok => { 새것.addEventListener("statechange", () => 새것.state === "activated" && ok()); if (새것.state === "activated") ok(); setTimeout(ok, 8000); });
   await navigator.serviceWorker.ready;
   if (navigator.serviceWorker.controller) return;
   await new Promise((ok, no) => {
@@ -96,7 +98,23 @@ async function 자격(u) {
   return m?.fields?.active?.booleanValue === true ? ["멘토", 메일] : [];
 }
 
+// 공개일 때: 로그인 없이 바로 보여줍니다. 관리 화면만 원장님 로그인을 확인합니다.
+async function 바로입장() {
+  보여주기("자료를 불러오고 있습니다");
+  try {
+    const r = await fetch(`${저장소}${문서길}/locked/_index`); if (!r.ok) throw new Error("저장소 응답 " + r.status);
+    판 = (await r.json()).fields.stamp.stringValue; await 일꾼();
+    나 = { uid: "", 이름: "", 관리자: false }; 창.remove(); return 나;
+  } catch (e) {
+    console.warn(e);
+    if (/KAKAOTALK/i.test(navigator.userAgent)) 보여주기("카카오톡 안에서는 열리지 않습니다. 크롬이나 사파리로 열어 주세요.", ["다른 브라우저로 열기", () => location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href)]);
+    else 보여주기("자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.", ["다시 시도", () => location.reload()]);
+    return new Promise(() => {});
+  }
+}
+
 export async function 입장(관리자만 = false) {
+  if (공개 && !관리자만) return 바로입장();
   보여주기("로그인을 확인하고 있습니다");
   try {
     const { initializeApp } = await import(SDK + "firebase-app.js");

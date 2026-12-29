@@ -9,3 +9,5 @@ export const firebaseConfig = {
 export const 저장소 = "https://firestore.googleapis.com/v1/";
 export const 계정소 = "https://identitytoolkit.googleapis.com/v1/";
 export const 시험로그인 = "";
+// true면 비밀번호 없이 누구나 봅니다. 다시 잠그려면 false로 바꾸고 저장소 규칙(locked)도 함께 되돌려야 합니다.
+export const 공개 = true;
