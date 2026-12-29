@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>멘토 상담 홈 관리</title>
+<style>
+@font-face{font-family:"본문";src:url("글꼴.woff") format("woff");font-weight:100 900}
+@font-face{font-family:"제목";src:url("제목글꼴.woff") format("woff")}
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+body{background:#130b26;color:#fff;font:500 17px/1.6 "본문","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:860px;margin:auto;padding:32px 20px 80px}a{color:#5dd6f3;font-weight:700}
+h1,h2{font-family:"제목","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2}h1{font-size:clamp(34px,5vw,56px);margin:14px 0 40px}h2{font-size:30px}
+section+section{margin-top:64px}section>p{color:#cfc6e4;margin:6px 0 18px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{flex:1 1 200px;font-weight:700;font-size:15px}
+input[type=text],input[type=email]{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1px solid #8d84a8;border-radius:8px;background:#1d1433;color:#fff;font:inherit}
+button{min-height:50px;padding:0 24px;border:1px solid #5dd6f3;border-radius:25px;background:#5dd6f3;color:#130b26;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}button.o{background:none;color:#fff;min-height:44px}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ul{list-style:none;padding:0;margin-top:22px;border-top:1px solid rgba(255,255,255,.2)}li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.2)}li div{flex:1 1 220px}li b{display:block}li small{color:#cfc6e4;font-size:15px;overflow-wrap:anywhere}.off b{opacity:.6}
+output{display:block;margin-top:14px;font-weight:700;color:#5dd6f3;min-height:1.6em}output.bad{color:#ff8fb0}
+progress{width:100%;height:12px;margin-top:14px;accent-color:#5dd6f3}
+</style></head><body><main>
+<a href="./">홈으로</a><h1>관리</h1>
+<section><h2>멘토 명단</h2><p>명단에 있는 구글 계정만 들어올 수 있습니다. 상담자료 빌더와 함께 쓰는 명단입니다.</p>
+<form id="add"><label>이름<input type="text" name="n" required maxlength="30" autocomplete="off"></label><label>구글 이메일<input type="email" name="m" required autocomplete="off"></label><button>멘토 추가</button></form><output id="o1"></output><ul id="list"></ul></section>
+<section><h2>작품 올리기</h2><p>멘토상담홈_관리자 폴더 안의 잠금자료 폴더를 골라 주세요. 바뀐 그림만 올라갑니다.</p>
+<input type="file" id="dir" webkitdirectory multiple hidden><button id="pick">잠금자료 폴더 고르기</button><button id="send" hidden></button><progress id="bar" hidden></progress><output id="o2"></output></section>
+</main><script type="module">
+import { 입장, 요청, 문서길 } from "./auth.js";
+const 나 = await 입장(true), $ = s => document.querySelector(s), 저장 = w => 요청(문서길 + ":commit", { writes: w });
+const 말 = (o, t, bad) => { o.textContent = t; o.className = bad ? "bad" : ""; }, 실패 = "저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+const 멘토길 = m => `${문서길}/mentors/${m}`;
+async function 명단() {
+  let L = [], t = "";
+  do { const r = await 요청(`${문서길}/mentors?pageSize=100${t && "&pageToken=" + encodeURIComponent(t)}`); L.push(...r.documents || []); t = r.nextPageToken || ""; } while (t);
+  $("#list").innerHTML = "";
+  if (!L.length) $("#list").innerHTML = "<li>아직 등록된 멘토가 없습니다.</li>";
+  for (const d of L) {
+    const m = decodeURIComponent(d.name.split("/").pop()), on = d.fields?.active?.booleanValue === true, li = document.createElement("li"), b = document.createElement("button");
+    li.className = on ? "" : "off"; li.innerHTML = "<div><b></b><small></small></div>";
+    li.querySelector("b").textContent = (d.fields?.name?.stringValue || "이름 없음") + (on ? "" : " · 이용 중지"); li.querySelector("small").textContent = m;
+    b.className = "o"; b.textContent = on ? "이용 중지" : "다시 허용";
+    b.onclick = async () => { b.disabled = true; try { await 저장([{ update: { name: 멘토길(m), fields: { active: { booleanValue: !on } } }, updateMask: { fieldPaths: ["active"] } }]); await 명단(); 말($("#o1"), on ? "이용을 중지했습니다. 빌더에도 들어올 수 없습니다." : "다시 허용했습니다."); } catch { b.disabled = false; 말($("#o1"), 실패, 1); } };
+    li.append(b); $("#list").append(li);
+  }
+}
+$("#add").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, m = f.m.value.trim().toLowerCase(), n = f.n.value.trim(), b = f.querySelector("button"); b.disabled = true;
+  try { await 저장([{ update: { name: 멘토길(m), fields: { active: { booleanValue: true }, name: { stringValue: n } } }, updateMask: { fieldPaths: ["active", "name"] } }]); f.reset(); await 명단(); 말($("#o1"), n + " 멘토를 추가했습니다."); }
+  catch { 말($("#o1"), 실패, 1); } b.disabled = false;
+};
+await 명단().catch(() => 말($("#o1"), "명단을 불러오지 못했습니다. 새로고침해 주세요.", 1));
+
+// 작품 올리기
+const 종류 = { webp: "image/webp", png: "image/png", jpg: "image/jpeg", js: "text/javascript; charset=utf-8" }, 문서 = id => `${문서길}/locked/${id.replaceAll("/", "~")}`;
+const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+let 할일, 지울것, 새목록;
+$("#pick").onclick = () => $("#dir").click();
+$("#dir").onchange = async () => {
+  const F = [...$("#dir").files].map(f => [f.webkitRelativePath.split("/").slice(1).join("/"), f]); $("#send").hidden = true;
+  if (!F.some(([p]) => p === "drawing/data.js")) return 말($("#o2"), "잠금자료 폴더가 아닙니다. 멘토상담홈_관리자 안의 잠금자료 폴더를 골라 주세요.", 1);
+  if (F.some(([p, f]) => !종류[p.split(".").pop()] || f.size > 950000)) return 말($("#o2"), "올릴 수 없는 파일이 있습니다. 950KB보다 큰 그림은 먼저 줄여야 합니다.", 1);
+  말($("#o2"), "바뀐 그림을 찾고 있습니다");
+  try {
+    const r = await 요청(`${문서길}/locked/_index`).catch(e => { if (e.status === 404) return null; throw e; }), 옛 = JSON.parse(r?.fields.files?.stringValue || "{}"); 새목록 = {}; 할일 = [];
+    for (const [p, f] of F) { const d = new Uint8Array(await f.arrayBuffer()), h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", d))].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); 새목록[p] = h; if (옛[p] !== h) 할일.push([p, d]); }
+    지울것 = Object.keys(옛).filter(p => !새목록[p]);
+    if (!할일.length && !지울것.length) return 말($("#o2"), "이미 모두 최신입니다.");
+    말($("#o2"), `새로 올릴 파일 ${할일.length}개, 뺄 파일 ${지울것.length}개`); $("#send").textContent = "올리기"; $("#send").hidden = false;
+  } catch { 말($("#o2"), "저장소를 확인하지 못했습니다. 잠시 뒤 다시 골라 주세요.", 1); }
+  $("#dir").value = "";
+};
+$("#send").onclick = async () => {
+  const bar = $("#bar"), 모두 = 할일.length; $("#send").hidden = true; $("#pick").disabled = true; bar.hidden = false; bar.max = 모두 || 1; bar.value = 0;
+  try {
+    const 줄 = [...할일], 일 = async () => { for (let x; x = 줄.shift();) { const [p, d] = x; await 저장([{ update: { name: 문서(p), fields: { t: { stringValue: 종류[p.split(".").pop()] }, d: { bytesValue: b64(d) } } } }]); bar.value++; 말($("#o2"), `${모두}개 중 ${bar.value}개 올렸습니다. 이 화면을 닫지 마세요.`); } };
+    await Promise.all([일(), 일(), 일(), 일()]);
+    // 그림이 모두 올라간 뒤에 목록을 바꿔야 멘토 화면이 새 그림으로 넘어갑니다
+    await 저장([{ update: { name: 문서("_index"), fields: { stamp: { stringValue: String(Date.now()) }, files: { stringValue: JSON.stringify(새목록) } } } }, ...지울것.slice(0, 400).map(p => ({ delete: 문서(p) }))]);
+    말($("#o2"), "모두 올렸습니다. 멘토가 화면을 새로 열면 바뀐 그림이 보입니다.");
+  } catch { 말($("#o2"), "올리다가 끊겼습니다. 폴더를 다시 골라 처음부터 올려 주세요.", 1); $("#pick").textContent = "다시 고르기"; }
+  $("#pick").disabled = false; bar.hidden = true;
+};
+</script></body></html>
