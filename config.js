@@ -7,4 +7,5 @@ export const firebaseConfig = {
   appId: "1:710560287977:web:f8535542dd89945c853478"
 };
 export const 저장소 = "https://firestore.googleapis.com/v1/";
+export const 계정소 = "https://identitytoolkit.googleapis.com/v1/";
 export const 시험로그인 = "";
