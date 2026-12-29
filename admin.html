@@ -12,53 +12,32 @@ form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{flex:1 1 200px;f
 input[type=text],input[type=email]{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1px solid #8d84a8;border-radius:8px;background:#1d1433;color:#fff;font:inherit}
 button{min-height:50px;padding:0 24px;border:1px solid #5dd6f3;border-radius:25px;background:#5dd6f3;color:#130b26;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}button.o{background:none;color:#fff;min-height:44px}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-ul{list-style:none;padding:0;margin-top:22px;border-top:1px solid rgba(255,255,255,.2)}li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.2)}li form{flex:1 0 100%}li form label{flex:1 1 220px}li div{flex:1 1 220px}li b{display:block}li small{color:#cfc6e4;font-size:15px;overflow-wrap:anywhere}.off b{opacity:.6}
 output{display:block;margin-top:14px;font-weight:700;color:#5dd6f3;min-height:1.6em}output.bad{color:#ff8fb0}
 progress{width:100%;height:12px;margin-top:14px;accent-color:#5dd6f3}
 </style></head><body><main>
 <a href="./">홈으로</a><h1>관리</h1>
-<section><h2>멘토 명단</h2><p>멘토마다 아이디와 비밀번호를 정해 주세요. 비밀번호는 만든 뒤에 다시 볼 수 없으니 멘토에게 바로 알려 주세요.</p>
-<form id="add"><label>이름<input type="text" name="n" required maxlength="30" autocomplete="off"></label><label>아이디<input type="text" name="i" required minlength="2" maxlength="20" pattern="[가-힣A-Za-z0-9]+" title="한글, 영문, 숫자로 2자 이상" autocapitalize="none" autocomplete="off"></label><label>비밀번호 (8자 이상)<input type="text" name="p" required minlength="8" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false"></label><button>멘토 추가</button></form><output id="o1"></output><ul id="list"></ul></section>
+<section><h2>공용 비밀번호</h2><p id="now">확인하고 있습니다</p>
+<form id="add"><label>새 비밀번호 (8자 이상)<input type="text" name="p" required minlength="8" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false"></label><button>저장</button></form><output id="o1"></output></section>
 <section><h2>작품 올리기</h2><p>멘토상담홈_관리자 폴더 안의 잠금자료 폴더를 골라 주세요. 바뀐 그림만 올라갑니다.</p>
 <input type="file" id="dir" webkitdirectory multiple hidden><button id="pick">잠금자료 폴더 고르기</button><button id="send" hidden></button><progress id="bar" hidden></progress><output id="o2"></output></section>
 </main><script type="module">
-import { 입장, 요청, 문서길, 계정만들기, 가짜메일, 아이디정리 } from "./auth.js";
+import { 입장, 요청, 문서길, 계정만들기, 가짜메일, 공용 } from "./auth.js";
 const 나 = await 입장(true), $ = s => document.querySelector(s), 저장 = w => 요청(문서길 + ":commit", { writes: w });
 const 말 = (o, t, bad) => { o.textContent = t; o.className = bad ? "bad" : ""; }, 실패 = "저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
 const 길 = (모음, id) => `${문서길}/${모음}/${id}`, 글자 = v => ({ stringValue: v }), 켬 = v => ({ booleanValue: v });
 const 모두 = async 모음 => { let L = [], t = ""; do { const r = await 요청(`${문서길}/${모음}?pageSize=100${t && "&pageToken=" + encodeURIComponent(t)}`); L.push(...r.documents || []); t = r.nextPageToken || ""; } while (t); return L.map(d => ({ id: decodeURIComponent(d.name.split("/").pop()), on: d.fields?.active?.booleanValue === true, name: d.fields?.name?.stringValue || "이름 없음", login: d.fields?.login?.stringValue })); };
-// 계정은 비밀번호마다 새로 만들고, 아이디가 어느 계정을 가리키는지는 logins에 적습니다. 비밀번호는 저장하지 않습니다.
-async function 계정(아이디, 이름, 비밀번호, 옛, 허용 = true) {
-  const s = crypto.randomUUID(), uid = await 계정만들기(가짜메일(s), 비밀번호);
-  await 저장([{ update: { name: 길("members", uid), fields: { active: 켬(허용), name: 글자(이름), login: 글자(아이디) } } }, { update: { name: 길("logins", 아이디), fields: { s: 글자(s) } }, ...(옛 ? {} : { currentDocument: { exists: false } }) }, ...(옛 ? [{ delete: 길("members", 옛) }] : [])]);
-}
-async function 명단() {
-  const L = [...(await 모두("members")).map(x => ({ ...x, 모음: "members" })), ...(await 모두("mentors")).map(x => ({ ...x, 모음: "mentors" }))].sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  $("#list").innerHTML = L.length ? "" : "<li>아직 등록된 멘토가 없습니다.</li>";
-  for (const x of L) {
-    const li = document.createElement("li"), 버튼 = (t, f) => { const b = document.createElement("button"); b.className = "o"; b.type = "button"; b.textContent = t; b.onclick = () => f(b); li.append(b); };
-    li.className = x.on ? "" : "off"; li.innerHTML = "<div><b></b><small></small></div>";
-    li.querySelector("b").textContent = x.name + (x.on ? "" : " · 이용 중지"); li.querySelector("small").textContent = x.login ? "아이디 " + x.login : "구글 계정 " + x.id;
-    if (x.login) 버튼("새 비밀번호", b => {
-      b.disabled = true; const f = document.createElement("form");
-      f.innerHTML = '<label>새 비밀번호 (8자 이상)<input type="text" name="p" required minlength="8" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false"></label><button>바꾸기</button>';
-      f.onsubmit = async e => { e.preventDefault(); const k = f.querySelector("button"); k.disabled = true; try { await 계정(x.login, x.name, f.p.value, x.id, x.on); await 명단(); 말($("#o1"), x.name + " 멘토의 비밀번호를 바꿨습니다. 새 비밀번호를 알려 주세요."); } catch { k.disabled = false; 말($("#o1"), 실패, 1); } };
-      li.append(f); f.p.focus();
-    });
-    버튼(x.on ? "이용 중지" : "다시 허용", async b => { b.disabled = true; try { await 저장([{ update: { name: 길(x.모음, x.id), fields: { active: 켬(!x.on) } }, updateMask: { fieldPaths: ["active"] } }]); await 명단(); 말($("#o1"), x.name + (x.on ? " 멘토의 이용을 중지했습니다." : " 멘토를 다시 허용했습니다.")); } catch { b.disabled = false; 말($("#o1"), 실패, 1); } });
-    $("#list").append(li);
-  }
-  return L;
-}
+// 비밀번호를 정할 때마다 계정을 새로 만들고 예전 계정은 명단에서 모두 뺍니다. 비밀번호는 저장하지 않습니다.
+const 안내 = async () => { $("#now").textContent = (await 모두("members")).some(x => x.on) ? "비밀번호가 정해져 있습니다. 새로 저장하면 예전 비밀번호로는 들어올 수 없습니다." : "아직 정해지지 않았습니다. 저장하면 멘토가 모두 이 비밀번호로 들어옵니다."; };
 $("#add").onsubmit = async e => {
-  e.preventDefault(); const f = e.target, n = f.n.value.trim(), id = 아이디정리(f.i.value), b = f.querySelector("button"); b.disabled = true;
+  e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
   try {
-    if ((await 모두("members")).some(x => x.login === id)) 말($("#o1"), `${id} 아이디는 이미 있습니다. 다른 아이디로 정해 주세요.`, 1);
-    else { await 계정(id, n, f.p.value); f.reset(); await 명단(); 말($("#o1"), `${n} 멘토를 추가했습니다. 아이디는 ${id}입니다.`); }
+    const 옛 = await 모두("members"), s = crypto.randomUUID(), uid = await 계정만들기(가짜메일(s), f.p.value);
+    await 저장([{ update: { name: 길("members", uid), fields: { active: 켬(true), name: 글자("멘토"), login: 글자(공용) } } }, { update: { name: 길("logins", 공용), fields: { s: 글자(s) } } }, ...옛.map(x => ({ delete: 길("members", x.id) }))]);
+    f.reset(); await 안내(); 말($("#o1"), "저장했습니다. 멘토에게 비밀번호를 알려 주세요.");
   } catch { 말($("#o1"), 실패, 1); }
   b.disabled = false;
 };
-await 명단().catch(() => 말($("#o1"), "명단을 불러오지 못했습니다. 새로고침해 주세요.", 1));
+await 안내().catch(() => 말($("#o1"), "불러오지 못했습니다. 새로고침해 주세요.", 1));
 
 // 작품 올리기
 const 종류 = { webp: "image/webp", png: "image/png", jpg: "image/jpeg", js: "text/javascript; charset=utf-8" }, 문서 = id => `${문서길}/locked/${id.replaceAll("/", "~")}`;
