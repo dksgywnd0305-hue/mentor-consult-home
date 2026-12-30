@@ -30,7 +30,7 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
 @media(max-width:1000px){#job .ab{grid-template-columns:1fr 1fr}}@media(max-width:560px){#job .ab{grid-template-columns:1fr}#job .ab .im{aspect-ratio:1.7}}
 @media(min-width:761px){#tm[data-m=과목] .w,#tm[data-m=과목] .t,#tm[data-m=목록] .s,#tm[data-m=목록] .t{display:none}#tm[data-m=목록] .w{margin-top:0}}
 @media(max-width:1560px){.top .logo,.top .gp span.fl{display:none}}
-@media(max-width:1240px){.top .tl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .tl{min-width:44px;justify-content:center}.top{gap:8px}}
+.tb.sj u{text-decoration:none}@media(max-width:800px){.tb.sj u{display:none}}@media(max-width:1280px){.top .tl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .tl{min-width:44px;justify-content:center}.top{gap:8px}}
 @media(max-width:760px){.top>.tl:not(.bk),#reset{display:none!important}.top{gap:10px}.top .works button{font-size:14px}#tm .sj2{grid-template-columns:1fr 1fr;gap:10px}#tm .sj2 a{padding:12px 14px}#tm .sj2 b{font-size:17px}#tm .sj2 small{font-size:14px}#tm .ls{grid-template-columns:1fr 1fr}#pt .tb span{font-size:14px}#pt .tb svg{display:none}#pt{gap:2px;padding:6px 8px}#bhead .full{display:none}}
 @media(max-width:1080px){.top #flow button:not([aria-current]) i{display:none}}@media(max-width:760px){.top .works,.top .works .gp{gap:9px}.top .works .gp:not(#flow){display:none}}@media(max-width:380px){.top{gap:6px;padding-inline:12px}.tb.sj{padding:0 10px;font-size:14px}}`));
 
@@ -51,8 +51,8 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
   // 과목 이동과 작품 목록
   const 판 = 만들기("div", "", "<div></div>"); 판.id = "tm"; 판.hidden = true; document.body.append(판); 판.onclick = e => { if (e.target === 판) 닫기(); };
   function 닫기() { 판.hidden = true; document.querySelectorAll(".top [aria-expanded]").forEach(b => b.setAttribute("aria-expanded", false)); }
-  const 작품들 = () => typeof lists !== "undefined" && typeof 주소이름 !== "undefined"
-    ? 작품.map(p => { const c = when(p), i = lists[c].indexOf(p.이름); return { 이름: p.이름, 글: p.과정, 그림: p.애프터[0].파일, 바탕: p.애프터[0].바탕, 해시: `${주소이름[c]}-${i}`, 가기: () => go(`${c}/${i}`) }; }).concat(포트폴리오.한권.map((b, i) => ({ 이름: b.제목, 글: `${b.분야 || "게임원화"} 포폴${b.이름 ? " · " + b.이름 : ""}`, 그림: b.표지, 해시: `folio-${b.분야 ? 1 : 0}-${i}`, 가기: () => go(`folio/${b.분야 ? 1 : 0}/${i}`) })))
+  const 작품들 = () => typeof 작품모음 === "function" ? 작품모음() : typeof lists !== "undefined" && typeof 주소이름 !== "undefined"
+    ? 작품.map(p => { const c = when(p), i = lists[c].indexOf(p.이름); return { 이름: p.이름, 글: p.과정, 그림: p.애프터[0].파일, 바탕: p.애프터[0].바탕, 해시: `${주소이름[c]}-${i}`, 가기: () => go(`${c}/${i}`) }; }).concat(포트폴리오.한권.map((b, i) => ({ 이름: b.제목, 글: "게임원화 포폴", 그림: b.표지, 해시: `folio-0-${i}`, 가기: () => go(`folio/0/${i}`) })))
     : [["work", 작품], ["folio", 포폴]].flatMap(([k, L]) => L.map((w, i) => ({ 이름: w.제목, 글: `${w.이름}${k === "folio" ? " · 포폴 설명" : ""}`, 그림: (w.표지 || w.단계.at(-1)).그림.파일, 해시: `${k}-${i}`, 가기: () => go(`${k}-${i}`) })));
   function 열기(m, b) {
     if (!판.hidden && 판.dataset.m === m) return 닫기(); 닫기(); 판.dataset.m = m; b.setAttribute("aria-expanded", true);
@@ -64,11 +64,11 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
   }
 
   // 채용 역량: 하는 일, 필수 역량, 우대 역량을 보여주고, 누르면 그 능력이 보이는 수강생 작품으로 갑니다.
-  // 과목 하나에 분야가 여럿이면(드로잉의 게임원화와 웹툰) 채용.js에 목록으로 적습니다. 주소는 #job, #job-1 순서입니다.
+  // 과목 하나에 분야가 여럿이면채용.js에 목록으로 적습니다. 주소는 #job, #job-1 순서입니다.
   const 역량 = typeof 채용 !== "undefined" && 채용[지금] && [채용[지금]].flat(), 역량중 = () => !!역량 && /^#job(-\d+)?$/.test(location.hash), 분야번호 = () => { const n = +(location.hash.split("-")[1] || 0); return 역량[n] ? n : 0; };
   const 찾기 = ([칸, 무엇, 단계]) => {
     if (칸 === "part") { const i = 배움.findIndex(x => x.제목 === 무엇), x = 배움[i], h = x.한권보기, g = h ? 포트폴리오.한권[h.책].장[h.장[0].장 - 1] : find(x.대표).애프터[0]; return { 가기: () => go(`steps/${i}`), 그림: g.파일, 바탕: g.바탕 || "#fff", 글: `${무엇} 파트 보기` }; }
-    if (칸 === "book") { const i = 포트폴리오.한권.findIndex(x => x.제목 === 무엇), b = 포트폴리오.한권[i], n = b?.장.findIndex(x => x.글 === 단계); if (!b || n < 0) throw new Error(`채용.js의 포폴을 찾지 못했습니다: ${무엇} ${단계}`); return { 가기: () => go(`folio/1/${i}/${n}`), 그림: b.장[n].파일, 보기: "50% 50%", 글: `${b.이름}, ${단계.split(":")[0]} 보기` }; }
+    if (칸 === "book") { const i = 포트폴리오.한권.findIndex(x => x.제목 === 무엇), b = 포트폴리오.한권[i], n = b?.장.findIndex(x => x.글 === 단계); if (!b || n < 0) throw new Error(`채용.js의 포폴을 찾지 못했습니다: ${무엇} ${단계}`); return { 가기: () => go(`folio/${i}/${n}`), 그림: b.장[n].파일, 보기: "50% 50%", 글: `${b.이름}, ${단계.split(":")[0]} 보기` }; }
     const L = 칸 === "work" ? 작품 : 포폴, i = typeof 무엇 === "number" ? 무엇 : L.findIndex(x => x.제목 === 무엇), w = L[i], j = w.단계.findIndex(x => x.제목 === 단계), s = w.단계[j]; if (!s) throw new Error(`채용.js의 작품을 찾지 못했습니다: ${무엇} ${단계}`);
     return { 가기: () => go(w.단계.length > 1 ? `${칸}-${i}-${j}` : `${칸}-${i}`), 그림: s.그림.파일, 보기: s.보기, 글: `${w.이름}, ${w.제목.includes(w.이름) ? "" : w.제목 + " "}${s.제목} 보기` };
   };
@@ -130,6 +130,8 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
 
   const 펜단추 = () => { const b = 단추("펜", "펜", 펜켜기, "tl pn"); b.setAttribute("aria-pressed", false); return b; }, 전체단추 = () => 전체됨 ? [단추("전체 화면", "전체", 전체화면, "tl full")] : [];
   const 과목단추 = 단추(이과목?.이름 || "과목", "", b => 열기("과목", b), "sj"), 목록단추 = 단추("작품 목록", "목록", b => 열기("목록", b), "tl");
+  // 좁은 화면에서는 가운뎃점 뒤의 이름을 숨깁니다
+  if (이과목?.이름.includes("·")) 과목단추.innerHTML = 과목단추.innerHTML.replace(/·[^<]*/, m => `<u class="nm">${m}</u>`);
   과목단추.setAttribute("aria-label", `${이과목?.이름 || ""}, 다른 과목으로 가기`); 과목단추.title = "다른 과목으로 가기"; [과목단추, 목록단추].forEach(b => b.setAttribute("aria-expanded", false));
   q(".top").prepend(단추("뒤로", "뒤", 뒤로, "tl bk")); q(".top .logo").after(과목단추, 목록단추, 펜단추(), ...전체단추());
   q("#bclose")?.before(펜단추(), ...전체단추()); const z = 만들기("div", "zt"); z.onclick = e => e.stopPropagation(); z.append(펜단추(), ...전체단추()); q("#zoom")?.append(z);

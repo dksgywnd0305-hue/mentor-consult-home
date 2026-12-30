@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>디지털드로잉 비포 애프터</title>
+<title>게임원화·일러스트 비포 애프터</title>
 <style>
 @font-face{font-family:"본문";src:url("../글꼴.woff") format("woff");font-weight:100 900}
 @font-face{font-family:"제목";src:url("../제목글꼴.woff") format("woff")}
@@ -125,13 +125,8 @@ button.tile:hover b{color:var(--ac)}button.tile:hover img{transform:scale(1.045)
 .toon{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,72px);align-items:center;width:100%;margin-top:28px;background:var(--ac);color:var(--on)}.toon img{height:clamp(240px,26vw,420px)}.toon p{margin:10px 24px 22px 0;font-size:18px}.toon .btn{background:var(--on);color:#fff}
 /* 포폴 설명 */
 #folio{padding:var(--top) var(--px) calc(var(--bot) + 60px)}#folio .hd,#folio .pick{padding-inline:0;max-width:1560px;margin-inline:auto}#folio .sec h2{transform:none}#fbody>.sec:first-child{margin-top:0;padding-top:clamp(28px,5vh,48px)}
-.ord{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px;align-items:start}.ord button{display:block;width:100%}.ord .im{display:block;aspect-ratio:.92;overflow:hidden;background:#fff}.ord img{width:100%;height:100%;object-fit:cover;object-position:50% 0}.ord button:hover .im{outline:4px solid var(--ac);outline-offset:-4px}.ord b{display:block;margin-top:10px;font-size:20px;line-height:1.35}.ord i{font:400 22px/1 "제목",sans-serif;color:var(--ac);margin-right:8px}.ord p{line-height:1.5;color:var(--soft)}.ord small{display:block;margin-top:4px;font-size:15px;font-weight:700;color:var(--ac)}
 .lead b{color:#fff}
-.mk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:24px}.mk .bigp{display:block;width:100%;height:min(76vh,760px);background:#0b0716;cursor:zoom-in}.mk .bigp img{width:100%;height:100%;object-fit:contain}
-.mk ol{border-top:1px solid var(--line)}.mk li{border-bottom:1px solid var(--line)}.mk li button{display:grid;grid-template-columns:56px 1fr;gap:0 16px;align-items:center;width:100%;padding:clamp(7px,1.1vh,12px) 6px;transition:background .2s}.mk li img{width:56px;height:56px;object-fit:cover;object-position:50% 25%;background:#fff}.mk li b{display:block;font-size:18px;line-height:1.4}.mk li small{display:block;font-size:15px;line-height:1.45;color:var(--soft)}.mk li button:hover,.mk [aria-pressed=true]{background:color-mix(in srgb,var(--ac) 16%,transparent)}.mk [aria-pressed=true] b{color:var(--ac)}.mk [aria-pressed=true] img{outline:3px solid var(--ac)}.mk .btn{margin-top:18px}
-.role{display:grid;grid-template-columns:minmax(220px,.36fr) minmax(0,1fr);gap:20px clamp(24px,3vw,48px);padding:28px 0;border-top:1px solid var(--line)}.role:first-of-type{margin-top:26px}.role h3{font:400 clamp(26px,2.2vw,36px)/1.2 "제목",sans-serif;color:var(--ac)}.role>div>p{color:var(--soft);margin-top:8px}.sec .role .grid{margin:0}
-.sec .grid.toons{grid-template-columns:repeat(4,1fr)}.toons .im{display:block;aspect-ratio:.706;overflow:hidden;background:#0b0716}.toons img{width:100%;height:100%;object-fit:contain}.toons button:hover .im{outline:4px solid var(--ac);outline-offset:-4px}
-/* 포트폴리오 넘겨 보기, 크게 보기, 웹툰 읽기 */
+/* 포트폴리오 넘겨 보기, 크게 보기 */
 #book{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template:auto minmax(0,1fr)/clamp(210px,17vw,300px) minmax(0,1fr)}
 #bhead{grid-column:1/-1;display:flex;align-items:center;gap:20px;min-height:var(--top);padding:8px clamp(18px,3vw,48px);border-bottom:1px solid var(--line)}#bhead h2{font-size:28px;white-space:nowrap}#bhead p{flex:1;font-weight:600;color:var(--soft)}#bhead p b{color:var(--ac);margin-right:10px}
 #brail{overflow:auto;padding:16px 14px 24px clamp(18px,3vw,48px);display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -141,7 +136,6 @@ button.tile:hover b{color:var(--ac)}button.tile:hover img{transform:scale(1.045)
 #zoom{position:fixed;inset:0;z-index:70;background:rgba(8,8,11,.94);overflow:auto;display:grid;cursor:zoom-in}#zoom img{margin:auto;max-width:94vw;max-height:92vh}#zoom.big{cursor:zoom-out}#zoom.big img{max-width:none;max-height:none;width:max(180vw,1600px)}#zoom .flip{position:fixed}
 #zname{position:fixed;left:22px;top:18px;padding:8px 16px;background:var(--bg);font-weight:700}
 #zclose,#rclose{position:fixed;right:22px;top:18px;min-height:46px;padding:0 22px;border-radius:23px;background:#fff;color:#0b0c10;font-weight:700;z-index:2}
-#read{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);overscroll-behavior:contain}#read img{width:min(100%,640px);height:auto;margin:0 auto}#read p{text-align:center;padding:40px 20px 70px;font-weight:700;font-size:20px}
 @media(min-width:821px) and (max-height:820px){:root{--toc:44px;--bot:62px}.pts .crop{width:48px;height:48px}.pts button{grid-template-columns:48px 1fr}.note{gap:12px}}
 @media(max-width:1160px){#levels{grid-template-columns:repeat(4,1fr)}.door{order:0}.gp span.fl{display:none}.an{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr)}}
 /* 태블릿 세로, 휴대폰 */
@@ -150,15 +144,14 @@ button.tile:hover b{color:var(--ac)}button.tile:hover img{transform:scale(1.045)
 #case{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding-bottom:16px}#case .note{gap:8px}#case .note h2{font-size:clamp(22px,3.6vw,34px)}
 #alts{display:flex;align-items:center;gap:12px}#alts span{border:0;padding:0;white-space:nowrap}#alts div{display:flex}#alts button{width:58px;height:52px;aspect-ratio:auto}
 .an{grid-template-columns:minmax(0,1fr);gap:24px}.an .note{display:contents}.an .eye{order:-2}.an h2{order:-1}.an .claimp{order:-1}.end2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.ord{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.mk,.role{grid-template-columns:minmax(0,1fr)}.mk .bigp{height:auto}.mk .bigp img{height:auto;max-height:64vh}.sec .role .grid,.sec .grid.toons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){:root{--top:54px;--toc:46px;--bot:66px;--px:18px}
 .top{gap:10px}.logo span{display:none}.gp{gap:12px}.gp+.gp{margin-left:9px;padding-left:9px}.works button{font-size:14px}.works button:not([aria-current]) i{display:none}.ask{padding:0 13px;min-height:38px;font-size:14px}
 #home{padding-top:calc(var(--top) + var(--toc) + 20px)}#steps{padding-top:calc(var(--top) + var(--toc) + 22px)}
-.sec .role .grid{grid-template-columns:minmax(0,1fr)}.sec .grid.toons{grid-template-columns:1fr 1fr}.ord b{font-size:18px}#folio .bot p,#home .bot p,#steps .bot p,#case .bot p{display:none}.bot .btn{flex:1;padding:0 12px}.bot .kk{font-size:16px}
+#folio .bot p,#home .bot p,#steps .bot p,#case .bot p{display:none}.bot .btn{flex:1;padding:0 12px}.bot .kk{font-size:16px}
 .tiles{grid-template-columns:1fr 1fr}.tiles .duo2{aspect-ratio:1}.key{height:320px}
 .hd h1{font-size:min(9.4vw,60px)}.hd p{font-size:16px}.pick strong{width:100%;font-size:18px}.pills button{min-height:44px;padding:0 14px;font-size:15px}
 #levels,#levels[data-f]:not([data-f=""]){grid-template-columns:1fr 1fr;grid-auto-rows:260px}
-.wall,.sec .grid,.sec .grid.two,.jobs{grid-template-columns:minmax(0,1fr)}.sec .grid.toons{grid-template-columns:1fr 1fr}
+.wall,.sec .grid,.sec .grid.two,.jobs{grid-template-columns:minmax(0,1fr)}
 #duo{height:350px;min-height:0}#duo figcaption{font-size:14px}#duo figure:last-child figcaption{font-size:20px}.pin{width:27px;height:27px;margin:-13px 0 0 -13px;font-size:13px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 34%,transparent)}
 #aft>.cap{font-size:24px}.picks{gap:6px;flex-wrap:wrap;width:100%}#stage.wait .picks,#stage.tall .picks{width:max-content}.picks button{width:42px;height:42px}#bef>.cap{font-size:14px;letter-spacing:-.04em}#alts button{width:48px;height:46px}#alts span{font-size:15px}#alts{gap:8px}#case .note>p:not(.eye){font-size:15px;line-height:1.4}
 .one{grid-template-columns:minmax(0,1fr)}.one figure:first-child{width:52%;margin:0 auto}.arr{transform:rotate(90deg);width:44px;margin:0 auto}.made{flex-direction:column}.made .g{flex:none;width:100%}.rows .g{--h:150px}.toon{grid-template-columns:minmax(0,1fr);padding-bottom:24px}.toon img{width:100%;height:auto}.toon div{padding:0 20px}
@@ -170,17 +163,16 @@ button.tile:hover b{color:var(--ac)}button.tile:hover img{transform:scale(1.045)
 <nav class="chap" id="tabs" aria-label="파트 목차"></nav>
 <main id="home" hidden><div class="ov"><div class="note"><div class="key"><button class="hero"><img alt=""></button><button class="who"></button></div><div class="hrow"><p class="eye" id="hname"></p><div class="turns"><button class="turn l" aria-label="이전 작품"></button><button class="turn r" aria-label="다음 작품"></button></div></div><h2>처음 그림에서<br>여기까지 달라집니다</h2><p id="hsay"></p></div><div class="tiles" id="tiles"></div></div>
 <div class="bot"><p>내 그림은 배우면 어떻게 달라질까요?</p><button class="kk" data-go="all">전체 작품 보기</button><button class="btn" data-go="start">여기서 시작</button></div></main>
-<main id="start" hidden><div class="hd"><b class="k">디지털드로잉 비포 애프터</b><h1>나와 비슷한 그림을 골라보세요</h1><p>수강생들이 더 배우기 전에 그린 그림입니다. 하나만 골라도 됩니다.</p></div><div class="pick"><strong>지금 어느 정도 그리세요?</strong><div class="pills" id="lv"></div></div><div id="levels" data-f=""></div></main>
+<main id="start" hidden><div class="hd"><b class="k">게임원화·일러스트 비포 애프터</b><h1>나와 비슷한 그림을 골라보세요</h1><p>수강생들이 더 배우기 전에 그린 그림입니다. 하나만 골라도 됩니다.</p></div><div class="pick"><strong>지금 어느 정도 그리세요?</strong><div class="pills" id="lv"></div></div><div id="levels" data-f=""></div></main>
 <main id="case" hidden><div id="stage"><div class="side size" id="bef"><span class="cap"></span><button class="pic"><img></button><div class="picks"></div></div><div class="side size" id="aft"><span class="cap">배워서 달라진 모습</span><button class="pic"><img></button><div class="picks"></div></div></div>
 <div class="note"><p class="eye" id="who"></p><h2 id="say"></h2><p id="more"></p><div id="alts"></div></div>
 <div class="bot"><p id="bsay"></p><button class="kk" id="prev">이전</button><button class="kk" id="fwd">다음</button><button class="btn" id="next"></button></div></main>
 <main id="steps" hidden><div id="part"></div><div class="bot"><p>배우면 이 부분이 달라집니다</p><button class="kk" id="prevL"></button><button class="btn" id="nextL"></button></div></main>
-<main id="folio" hidden><div class="hd"><b class="k">포폴 설명</b><h1 id="fh"></h1><p id="fp"></p></div><div class="pick"><strong>어떤 분야를 볼까요?</strong><div class="pills" id="ft"></div></div><div id="fbody"></div><div class="bot"><p>수강생이 완성한 포트폴리오입니다</p><button class="kk" id="prevF"></button><button class="btn" id="nextF"></button></div></main>
+<main id="folio" hidden><div class="hd"><b class="k">포폴 설명</b><h1>게임원화 포폴은 이렇게 만듭니다</h1><p>진학포폴과 취업포폴을 처음부터 끝까지 넘겨 볼 수 있습니다.</p></div><div id="fbody"></div><div class="bot"><p>수강생이 완성한 포트폴리오입니다</p><button class="kk" id="prevF"></button><button class="btn" id="nextF"></button></div></main>
 <main id="all" hidden><div class="hd"><b class="k">비포에서 애프터로</b><h1>수강생 전체 작품</h1></div><div class="pick"><strong>어떤 그림에서 시작할까요?</strong><div class="pills" id="allJump"></div></div><div id="sections"></div></main>
 <div class="curtain" aria-hidden="true"></div>
 <div id="book" role="dialog" aria-label="포트폴리오 넘겨 보기" hidden><div id="bhead"><h2></h2><p></p><button class="btn o" id="bclose" style="align-self:center">닫기</button></div><div id="brail"></div><div id="bpage"><button aria-label="크게 보기"><img alt=""></button><button class="flip" id="bl" aria-label="이전 장"></button><button class="flip" id="br" aria-label="다음 장"></button></div></div>
 <div id="zoom" role="dialog" aria-label="크게 보기" hidden><img alt=""><p id="zname"></p><button id="zclose">닫기</button><button class="flip" id="zl" aria-label="이전 작품"></button><button class="flip" id="zr" aria-label="다음 작품"></button></div>
-<div id="read" role="dialog" aria-label="웹툰 읽기" hidden></div>
 <script type="module">
 import { 입장 } from "../auth.js";
 await 입장();
