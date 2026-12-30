@@ -245,6 +245,7 @@ dl{display:grid;gap:10px}dt{font-weight:700;font-size:14px;color:var(--ac)}dd{ma
 #dones{gap:30px 18px}
 
 /* 게임프로그래밍: 영상과 코드 */
+.tag.eng{left:auto;right:0;background:#fff!important;color:var(--on)}
 @media(min-width:901px){#dones{grid-template-columns:repeat(6,1fr)}#dones .tile{grid-column:span 2}#dones .tile:nth-child(n+4){grid-column:span 3}#dones .tile:nth-child(n+4) .im{aspect-ratio:2.2}}
 @media(max-width:900px){#dones .tile:last-child{grid-column:1/-1}}
 .tile .im video,.strip video{width:100%;height:100%;object-fit:cover;display:block}.strip video{object-fit:contain;background:#0d0719}
@@ -264,6 +265,6 @@ dl{display:grid;gap:10px}dt{font-weight:700;font-size:14px;color:var(--ac)}dd{ma
 <script type="module">
 import { 입장 } from "../auth.js";
 await 입장();
-for (const f of ["../locked/gameprog/data.js", "app.js", "../자료목록.js", "../tools.js"]) await new Promise((ok, no) => { const e = document.createElement("script"); e.src = f; e.onload = ok; e.onerror = no; document.body.append(e); })
+for (const f of ["../locked/gameprog/data.js", "app.js", "../자료목록.js", "../채용.js", "../tools.js"]) await new Promise((ok, no) => { const e = document.createElement("script"); e.src = f; e.onload = ok; e.onerror = no; document.body.append(e); })
   .catch(() => { document.body.innerHTML = '<p style="padding:14vh 8vw;font-size:24px">작품을 불러오지 못했습니다. 새로고침해 주세요. 계속 안 되면 원장님께 알려 주세요.</p>'; throw new Error(f); });
 </script></body></html>

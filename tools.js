@@ -1,4 +1,5 @@
-// 모든 과목 화면에 똑같이 붙는 상담 도구: 뒤로, 과목 이동, 작품 목록, 펜, 전체 화면
+// 모든 과목 화면에 똑같이 붙는 상담 도구: 뒤로, 과목 이동, 작품 목록, 펜, 전체 화면, 채용 역량
+// 채용 역량의 내용은 채용.js에 있습니다.
 // 과목 목록은 자료목록.js를 따라가므로 새 과목을 넣으면 여기에도 자동으로 나옵니다.
 (() => {
   const 설정 = window.상담홈 || {}, 뿌리 = new URL("./", document.currentScript.src);
@@ -19,11 +20,19 @@
 #pen{position:fixed;inset:0;z-index:90;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #pt{position:fixed;z-index:91;left:50%;bottom:calc(var(--bot,70px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:32px;background:var(--bg);border:2px solid var(--ac);max-width:calc(100vw - 16px)}#pt .cl{width:44px;height:44px;flex:none;border-radius:50%;background:var(--c);border:9px solid var(--bg);outline:2px solid transparent}#pt .cl[aria-pressed=true]{outline-color:#fff}#pt .tb{padding:0 9px}
 #bhead .tb{min-height:40px}#zoom .zt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:18px;padding:0 20px;border-radius:24px;background:var(--bg);cursor:default}
+body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!important}
+#job{padding:var(--top) clamp(18px,3vw,48px) 72px;max-width:1720px;margin:auto}#job .hd{padding-inline:0}#job section{padding:0;border:0;margin-top:clamp(40px,7vh,72px)}#job h2{transform:none;margin:0}#job .lead{color:var(--soft);margin:6px 0 20px}
+#job .do{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;margin-top:10px}#job .do li{padding:16px 0 18px;border-top:3px solid var(--ac)}#job .do b{display:block;font-size:20px}#job .do p{margin-top:4px;color:var(--soft)}
+#job .ab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:28px 20px}#job .ab button{display:flex;flex-direction:column;width:100%}#job .ab .im{display:block;position:relative;width:100%;aspect-ratio:1.5;overflow:hidden;background:#fff}#job .ab img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}#job .ab .ct img{object-fit:contain;object-position:50% 50%!important}#job .ab .im::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--ac);transition:box-shadow .2s}#job .ab button:hover .im::after{box-shadow:inset 0 0 0 4px var(--ac)}
+#job .ab b{margin-top:12px;font-size:21px;line-height:1.35}#job .ab p{margin-top:4px;color:var(--soft);line-height:1.5}#job .ab u{margin-top:8px;font-size:15px;font-weight:700;color:var(--ac);text-underline-offset:5px}
+#job .pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 28px;margin-top:28px}#job .pl li{padding:14px 0;border-top:1px solid var(--line)}#job .pl b{font-size:18px}#job .pl p{color:var(--soft)}
+#job .src{margin-top:44px;font-size:15px;color:var(--soft)}#job .btn{margin-top:16px}
+@media(max-width:1000px){#job .ab{grid-template-columns:1fr 1fr}}@media(max-width:560px){#job .ab{grid-template-columns:1fr}#job .ab .im{aspect-ratio:1.7}}
 @media(min-width:761px){#tm[data-m=과목] .w,#tm[data-m=과목] .t,#tm[data-m=목록] .s,#tm[data-m=목록] .t{display:none}#tm[data-m=목록] .w{margin-top:0}}
 @media(max-width:1560px){.top .logo,.top .gp span.fl{display:none}}
 @media(max-width:1240px){.top .tl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .tl{min-width:44px;justify-content:center}.top{gap:8px}}
 @media(max-width:760px){.top>.tl:not(.bk),#reset{display:none!important}.top{gap:10px}.top .works button{font-size:14px}#tm .sj2{grid-template-columns:1fr 1fr;gap:10px}#tm .sj2 a{padding:12px 14px}#tm .sj2 b{font-size:17px}#tm .sj2 small{font-size:14px}#tm .ls{grid-template-columns:1fr 1fr}#pt .tb span{font-size:14px}#pt .tb svg{display:none}#pt{gap:2px;padding:6px 8px}#bhead .full{display:none}}
-@media(max-width:380px){.top{gap:6px;padding-inline:12px}.tb.sj{padding:0 10px;font-size:14px}}`));
+@media(max-width:1000px){.top #flow button:not([aria-current]) i{display:none}}@media(max-width:760px){.top .works,.top .works .gp{gap:9px}.top .works .gp:not(#flow){display:none}}@media(max-width:380px){.top{gap:6px;padding-inline:12px}.tb.sj{padding:0 10px;font-size:14px}}`));
 
   // 뒤로: 확대한 곳이 있으면 먼저 풀고, 없으면 바로 전에 보던 화면으로 갑니다. 처음 연 화면이면 상담 홈으로 갑니다.
   let 길 = []; try { 길 = JSON.parse(sessionStorage.상담길 || "[]"); } catch {}
@@ -49,9 +58,33 @@
     if (!판.hidden && 판.dataset.m === m) return 닫기(); 닫기(); 판.dataset.m = m; b.setAttribute("aria-expanded", true);
     const d = 판.firstChild; d.innerHTML = `<section class="s"><h2>어떤 과목으로 갈까요?</h2><div class="sj2">${열린과목.map(x => `<a href="${주소(x)}"${x === 이과목 ? ' aria-current="page"' : ""}><b>${x.이름}</b><small>${x.분야}</small></a>`).join("")}<a href="${홈}"><b>상담 홈</b><small>과목과 상담 도구 모두 보기</small></a></div></section><section class="t"><h2>설명 도구</h2><div class="fn"></div></section><section class="w"><h2>${이과목?.이름 || ""} 작품 목록</h2><div class="ls"></div></section>`;
     d.querySelector("[aria-current]")?.addEventListener("click", e => { e.preventDefault(); 닫기(); });
-    d.querySelector(".sj2").addEventListener("click", e => e.target.closest("a") && 전체중() && 기억(true)); d.querySelector(".fn").append(단추("펜", "펜", () => { 닫기(); 펜켜기(); }), ...(전체됨 ? [단추("전체 화면", "전체", () => { 닫기(); 전체화면(); })] : []), 단추("이 과목 처음으로", "", () => { 닫기(); q("#reset").click(); }));
+    d.querySelector(".sj2").addEventListener("click", e => e.target.closest("a") && 전체중() && 기억(true)); d.querySelector(".fn").append(단추("펜", "펜", () => { 닫기(); 펜켜기(); }), ...(q("#goAll") ? [단추("전체 작품", "", () => { 닫기(); q("#goAll").click(); })] : []), ...(역량 ? [단추("채용 역량 보기", "", () => { 닫기(); location.hash = "job"; })] : []), ...(전체됨 ? [단추("전체 화면", "전체", () => { 닫기(); 전체화면(); })] : []), 단추("이 과목 처음으로", "", () => { 닫기(); q("#reset").click(); }));
     작품들().forEach(w => { const e = 만들기("button", "", `<span${w.바탕 ? ` style="background:${w.바탕}"` : ""}><img${w.바탕 ? ' class="ct"' : ""} loading="lazy" src="${small(w.그림)}" alt=""></span>${w.이름}<small>${w.글}</small>`), h = location.hash.slice(1); if (h === w.해시 || h.startsWith(w.해시 + "-")) e.setAttribute("aria-current", true); e.onclick = () => { 닫기(); w.가기(); }; d.querySelector(".ls").append(e); });
     판.hidden = false; d.scrollTop = 0;
+  }
+
+  // 채용 역량: 하는 일, 필수 역량, 우대 역량을 보여주고, 누르면 그 능력이 보이는 수강생 작품으로 갑니다.
+  const 역량 = typeof 채용 !== "undefined" && 채용[지금], 역량중 = () => !!역량 && location.hash === "#job";
+  const 찾기 = ([칸, 무엇, 단계]) => {
+    if (칸 === "part") { const i = 배움.findIndex(x => x.제목 === 무엇), x = 배움[i], h = x.한권보기, g = h ? 포트폴리오.한권[h.책].장[h.장[0].장 - 1] : find(x.대표).애프터[0]; return { 가기: () => go(`steps/${i}`), 그림: g.파일, 바탕: g.바탕 || "#fff", 글: `${무엇} 파트 보기` }; }
+    const L = 칸 === "work" ? 작품 : 포폴, i = typeof 무엇 === "number" ? 무엇 : L.findIndex(x => x.제목 === 무엇), w = L[i], j = w.단계.findIndex(x => x.제목 === 단계), s = w.단계[j]; if (!s) throw new Error(`채용.js의 작품을 찾지 못했습니다: ${무엇} ${단계}`);
+    return { 가기: () => go(w.단계.length > 1 ? `${칸}-${i}-${j}` : `${칸}-${i}`), 그림: s.그림.파일, 보기: s.보기, 글: `${w.이름}, ${w.제목.includes(w.이름) ? "" : w.제목 + " "}${s.제목} 보기` };
+  };
+  if (역량) {
+    const J = 만들기("main"), 묶음 = (제목, 말, L, n) => { const 있음 = L.filter(x => x[2]), 없음 = L.filter(x => !x[2]); return `<section><h2>${제목}</h2><p class="lead">${말}</p>${있음.length ? `<div class="ab" style="--n:${n || 있음.length}">${있음.map(x => { const t = 찾기(x[2]); return `<button type="button" data-l="${L.indexOf(x)}"><span class="im${t.바탕 ? " ct" : ""}"${t.바탕 ? ` style="background:${t.바탕}"` : ""}><img loading="lazy" src="${small(t.그림)}" alt=""${t.보기 ? ` style="object-position:${t.보기}"` : ""}></span><b>${x[0]}</b><p>${x[1]}</p><u>${t.글}</u></button>`; }).join("")}</div>` : ""}<ul class="pl">${없음.map(x => `<li><b>${x[0]}</b><p>${x[1]}</p></li>`).join("")}</ul></section>`; };
+    J.id = "job"; J.hidden = true;
+    J.innerHTML = `<div class="hd"><b class="k">채용 역량</b><h1>${역량.직업}가 되려면</h1><p>${역량.말}</p></div><section style="margin-top:0"><h2>하는 일</h2><ul class="do">${역량.하는일.map(x => `<li><b>${x[0]}</b><p>${x[1]}</p></li>`).join("")}</ul></section>`
+      + 묶음("필수 역량", "회사가 꼭 확인하는 능력입니다. 그림을 누르면 그 능력이 보이는 수강생 작품으로 갑니다.", 역량.필수) + 묶음("우대 역량", "없어도 지원할 수 있지만, 있으면 유리한 능력입니다.", 역량.우대, 3)
+      + (역량.더보기 ? `<section><h2>${역량.더보기[0]}</h2><p class="lead" style="margin-bottom:0">${역량.더보기[1]}</p><button type="button" class="btn">${역량.더보기[3]}</button></section>` : "")
+      + `<p class="src">2026년 11월 17일 기준으로 자세히 확인한 ${역량.직업} 채용공고 ${역량.공고}건에서 정리했습니다. 경력직 공고와 이미 마감된 공고도 들어 있으며, 회사와 시기에 따라 다릅니다. ${역량.덧붙임 || ""}</p>`;
+    [역량.필수, 역량.우대].forEach((L, i) => J.querySelectorAll("section")[i + 1].querySelectorAll("[data-l]").forEach(b => { b.onclick = 찾기(L[+b.dataset.l][2]).가기; }));
+    if (역량.더보기) J.querySelector(".btn").onclick = 찾기(["part", 역량.더보기[2]]).가기;
+    q(".curtain").before(J);
+    const b = 만들기("button", "", `4<i style="font-style:normal">&nbsp;채용 역량</i>`); b.type = "button"; b.onclick = () => { location.hash = "job"; }; q("#flow").append(b);
+    const 바꾸기 = () => { const on = 역량중(); J.hidden = !on; document.body.classList.toggle("onjob", on); if (on) { document.querySelectorAll(".works [aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "step"); q("#reset").hidden = false; } else b.removeAttribute("aria-current"); };
+    addEventListener("hashchange", 바꾸기); 바꾸기();
+    // 포폴 설명 아래에 따로 있던 공고 글은 이 화면으로 모읍니다
+    const 옛 = q("#extra .jobs")?.closest("section"); if (옛) { 옛.innerHTML = `<h2>회사는 이런 능력을 봅니다</h2><button type="button" class="btn" style="margin-top:18px">하는 일과 채용 역량 보기</button>`; 옛.querySelector("button").onclick = b.onclick; }
   }
 
   // 전체 화면. 과목을 옮기면 브라우저가 전체 화면을 풀기 때문에, 새 화면을 처음 누를 때 다시 켭니다.
@@ -85,7 +118,7 @@
   addEventListener("scroll", e => { if (!종이) return; if (e.target !== document) 획 = []; 그리기(); }, { capture: true, passive: true }); addEventListener("resize", () => { if (종이) { 획 = []; 그리기(); } });
   addEventListener("keydown", e => {
     if (e.key === "Escape" && (종이 || !판.hidden)) { e.stopImmediatePropagation(); 종이 ? 펜끄기() : 닫기(); }
-    else if (!판.hidden && e.key.startsWith("Arrow")) e.stopImmediatePropagation();
+    else if ((!판.hidden || 역량중()) && e.key.startsWith("Arrow")) e.stopImmediatePropagation();
     else if (종이 && e.key.startsWith("Arrow")) { 획 = []; 그리기(); }
   }, true);
 

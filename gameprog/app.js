@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),big=f=>"../locked/gameprog/a/"+f,small=f=>"../locked/gameprog/t/"+f;
 const el=(t,c,h="")=>{const e=document.createElement(t);if(c)e.className=c;e.innerHTML=h;return e};
 const calm=matchMedia("(prefers-reduced-motion:reduce)"),과정작=작품.filter(w=>!w.묶음),완성작=[...작품.filter(w=>w.묶음),...포폴];
-const tag=w=>w.분야+(w.모작?" · 모작":w.만화?" · 만화를 바탕으로 한 팬 게임":""),kind=w=>w.구분;
+const tag=w=>w.분야+(w.엔진?" · "+w.엔진:"")+(w.모작?" · 모작":w.만화?" · 만화를 바탕으로 한 팬 게임":""),kind=w=>w.구분;
 const last=w=>w.표지||w.단계.at(-1),pic=(s,b)=>b&&s.영상?`<video muted loop playsinline data-v="${s.영상}" poster="${big(s.그림.파일)}" aria-label="${s.제목}" style="object-position:${s.보기||"50% 30%"}"></video>`:`<img ${b?"":'loading="lazy"'} src="${(b?big:small)(s.그림.파일)}" alt="${s.제목}" style="object-position:${s.보기||"50% 30%"}">`;
 // 영상은 통째로 받아서 틉니다(아이패드에서도 나오게). 화면에 보일 때만 움직입니다
 const 받은={},영상=f=>받은[f]||=location.protocol==="file:"?Promise.resolve(big(f)):fetch(big(f)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:"video/mp4"}))).catch(()=>{delete 받은[f];return ""});
@@ -12,7 +12,7 @@ let W=0,B=0,I=-1,mode="home",marked=-1,timer;
 function go(h){const C=$(".curtain"),n=h.split("-")[0]||"home";clearTimeout(timer);if(n===mode||calm.matches){location.hash=h||"home";return}
   C.textContent={home:"작업물 고르기",work:"만들어진 과정",folio:"포폴 설명"}[n];C.className="curtain in";timer=setTimeout(()=>{location.hash=h||"home";timer=setTimeout(()=>{C.className="curtain out";timer=setTimeout(()=>C.className="curtain",320)},60)},270)}
 // 첫 화면
-const card=(w,i,big1)=>{const b=el("button","tile"+(big1?" lead1":""),`<span class="im">${pic(last(w),1)}<em class="tag">${kind(w)}</em></span>${w.단계.length>1?`<span class="mini">${w.단계.map((s,j)=>`<i>${pic(s)}</i>`).join("")}</span>`:""}<b>${w.제목}</b><small>${w.이름} · ${tag(w)}</small>`);b.onclick=()=>go(작품.includes(w)?"work-"+작품.indexOf(w):"folio-"+포폴.indexOf(w));return b};
+const card=(w,i,big1)=>{const b=el("button","tile"+(big1?" lead1":""),`<span class="im">${pic(last(w),1)}<em class="tag">${kind(w)}</em>${w.엔진?`<em class="tag eng">${w.엔진}</em>`:""}</span>${w.단계.length>1?`<span class="mini">${w.단계.map((s,j)=>`<i>${pic(s)}</i>`).join("")}</span>`:""}<b>${w.제목}</b><small>${w.이름} · ${tag(w)}</small>`);b.onclick=()=>go(작품.includes(w)?"work-"+작품.indexOf(w):"folio-"+포폴.indexOf(w));return b};
 과정작.forEach((w,i)=>$("#procs").append(card(w,i,!i)));완성작.forEach(w=>$("#dones").append(card(w)));틀기($("#home"));
 // 과정과 포폴 설명은 같은 틀을 씁니다
 const isF=()=>mode==="folio",cur=()=>isF()?포폴[B]:작품[W],steps=()=>cur().단계;
