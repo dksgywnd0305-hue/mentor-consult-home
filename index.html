@@ -49,7 +49,7 @@ div.tool .k{color:var(--soft)}
 </style></head><body>
 <header class="top"><b class="logo">SBS<span>아카데미게임학원</span></b><nav aria-label="바로 가기"><a href="#subject">과목</a><a href="#tool">상담 도구</a><a id="admin" href="admin.html" hidden>관리</a></nav></header>
 <main>
-<section id="subject"><h1>어떤 과목을 상담하나요?</h1><p class="lead">과목을 누르면 상담 화면이 새 창으로 열립니다</p><div class="big" id="big"></div><ul class="soon" id="soon"></ul></section>
+<section id="subject"><h1>어떤 과목을 상담하나요?</h1><p class="lead">과목을 누르면 상담 화면이 열립니다</p><div class="big" id="big"></div><ul class="soon" id="soon"></ul></section>
 <section id="tool"><h2>상담 도구</h2><p class="lead">과목 상담과 함께 쓰는 자료입니다</p><div class="tools" id="tools"></div></section>
 <footer id="me" hidden><span id="mail"></span><button id="out">로그아웃</button></footer>
 </main>
@@ -57,7 +57,8 @@ div.tool .k{color:var(--soft)}
 <script type="module">
 import{입장,나가기}from"./auth.js";
 const 나=await 입장();
-const $=s=>document.querySelector(s),열기=x=>`href="${x.링크}" target="_blank" rel="noopener"`;
+const $=s=>document.querySelector(s),열기=x=>`href="${x.링크}"${x.링크.startsWith("http")?` target="_blank" rel="noopener"`:""}`;
+try{sessionStorage.removeItem("상담길")}catch{}
 const 준비=과목.filter(x=>!x.링크);
 $("#big").innerHTML=과목.filter(x=>x.링크).map((x,i)=>`<a class="card${i?"":" key"}" ${열기(x)}><img src="${x.그림}" alt=""><div class="tx"><span class="k">${x.분야}</span><h3>${x.이름}</h3><p>${x.설명}</p></div></a>`).join("");
 $("#soon").innerHTML=준비.map(x=>`<li>${x.이름}<span class="wait">준비 중</span></li>`).join("");$("#soon").hidden=!준비.length;
