@@ -7,15 +7,17 @@ let W=0,B=0,I=-1,mode="home",marked=-1,timer;
 function go(h){const C=$(".curtain"),n=h.split("-")[0]||"home";clearTimeout(timer);if(n===mode||calm.matches){location.hash=h||"home";return}
   C.textContent={home:"작업물 고르기",work:"만들어진 과정",folio:"포폴 설명"}[n];C.className="curtain in";timer=setTimeout(()=>{location.hash=h||"home";timer=setTimeout(()=>{C.className="curtain out";timer=setTimeout(()=>C.className="curtain",320)},60)},270)}
 // 첫 화면
-const card=(w,i,big1)=>{const b=el("button","tile"+(big1?" lead1":""),`<span class="im">${pic(last(w),1)}<em class="tag">${kind(w)}</em></span>${w.단계.length>1?`<span class="mini">${w.단계.map((s,j)=>`<i>${pic(s)}</i>`).join("")}</span>`:""}<b>${w.제목}</b><small>${w.이름} · ${tag(w)}</small>`);b.onclick=()=>go("work-"+작품.indexOf(w));return b};
-과정작.forEach((w,i)=>$("#procs").append(card(w,i,!i)));완성작.forEach(w=>$("#dones").append(card(w)));
+const card=(w,i,big1)=>{const b=el("button","tile"+(big1?" lead1":""),`<span class="im">${pic(last(w),1)}<em class="tag">${kind(w)}</em></span>${w.단계.length>1?`<span class="mini">${w.단계.map((s,j)=>`<i>${pic(s)}</i>`).join("")}</span>`:""}<b>${w.제목}</b><small>${w.이름?w.이름+" · ":""}${tag(w)}</small>`);b.onclick=()=>go("work-"+작품.indexOf(w));return b};
+과정작.slice(0,5).forEach((w,i)=>$("#procs").append(card(w,i,!i)));[...과정작.slice(5),...완성작].forEach(w=>$("#dones").append(card(w)));
+// 작품 목록에 보일 글
+const 작품모음=()=>[["work",작품],["folio",포폴]].flatMap(([k,L])=>L.map((w,i)=>({이름:w.제목,글:k==="folio"?(w.구분?w.구분+"포폴":"포폴 설명")+(w.이름?" · "+w.이름:""):(w.이름||w.분야),그림:last(w).그림.파일,해시:k+"-"+i,가기:()=>go(k+"-"+i)})));
 // 과정과 포폴 설명은 같은 틀을 씁니다
 const isF=()=>mode==="folio",cur=()=>isF()?포폴[B]:작품[W],steps=()=>cur().단계;
 const at=i=>go(isF()?`folio-${B}${i<0?"":"-"+i}`:`work-${W}${i<0?"":"-"+i}`);
 const crop=(g,x,y)=>{const S=56,k=S/(.24*Math.min(g.w,g.h)),w=g.w*k,h=g.h*k,c=(v,m)=>Math.max(0,Math.min(m-S,v));return `background-image:url('${big(g.파일)}');background-size:${w}px ${h}px;background-position:${-c(x/100*w-S/2,w)}px ${-c(y/100*h-S/2,h)}px`};
 function draw(){const c=cur(),L=steps(),F=isF(),one=L.length<2;if(one)I=0;const s=L[I],all=I<0;marked=-1;
-  $("#who").innerHTML=F?`<span class="pills">${포폴.map((p,i)=>`<button data-book2="${i}" aria-pressed="${i===B}">${p.이름}</button>`).join("")}</span>`:`<button class="kk" id="pickq">다른 작업물</button>`;
-  $("#ttl").textContent=c.제목;$("#sub").textContent=F?c.한줄:`${c.이름} · ${tag(c)} · ${kind(c)}`;
+  $("#who").innerHTML=F?`<span class="pills">${포폴.map((p,i)=>`<button data-book2="${i}" aria-pressed="${i===B}">${p.짧은||p.이름}</button>`).join("")}</span>`:`<button class="kk" id="pickq">다른 작업물</button>`;
+  $("#show").classList.toggle("f3",F&&포폴.length>3);$("#ttl").textContent=c.제목;$("#sub").textContent=F?c.한줄:`${c.이름?c.이름+" · ":""}${tag(c)} · ${kind(c)}`;
   const V=$("#view");V.className=all?"all"+(F?" f":""):"one1";
   V.innerHTML=all?`<div class="strip" style="--n:${L.length}">${L.map((q,i)=>`<button data-at="${i}" style="--i:${i}"><span class="im">${pic(q,1)}</span><span class="lb"><i>${i+1}</i><b>${q.제목}</b></span></button>`).join("")}</div><div class="intro"><h2>${c.말}</h2><p>${F?"장을 누르면 무엇을 보여주는 장인지 설명이 나옵니다.":c.변천?"수강생이 차례로 만든 서로 다른 작품입니다. 누르면 설명이 나옵니다.":"포트폴리오에 담긴 자료를 제작 순서에 맞춰 놓았습니다. 누르면 설명이 나옵니다."}</p>${F?`<button class="btn o" data-open>처음부터 끝까지 넘겨 보기, ${포트폴리오[c.책].장.length}장</button>`:""}</div>`
   :`<div class="box"><div class="fr"><button class="in" data-zoom><img src="${big(s.그림.파일)}" alt="${c.제목} ${s.제목}"></button>${s.볼곳.map((q,i)=>`<button class="pin" data-pin="${i}" aria-label="${i+1}번 볼 곳" style="left:${q.x}%;top:${q.y}%">${i+1}</button>`).join("")}<button class="back">전체 보기</button></div></div>

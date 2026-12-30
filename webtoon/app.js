@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),big=f=>"../locked/webtoon/a/"+f,small=f=>"../locked/webtoon/t/"+f;
 const el=(t,c,h="")=>{const e=document.createElement(t);if(c)e.className=c;e.innerHTML=h;return e},느리게=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const 책=t=>포트폴리오.한권.findIndex(b=>b.제목===t),과정=웹툰.과정;
-const tome=(b,i)=>`<button class="tile tome" data-book="${i}"><span class="im"><img loading="lazy" src="${small(b.표지)}" alt="${b.제목} 표지"><em class="tag">${b.장.length}장</em></span><b>${b.제목} · ${b.이름}</b><small>${b.글}</small></button>`;
+const tome=(b,i)=>`<button class="tile tome" data-book="${i}"><span class="im"><img loading="lazy" src="${small(b.표지)}" alt="${b.제목} 표지"><em class="tag">${b.장.length}장</em></span><b>${b.제목}${b.이름?" · "+b.이름:""}</b><small>${b.글}</small></button>`;
 // 주소: 처음 화면, learn-과정-단계, folio-권-장
 const 이름표={home:"완성한 웹툰",learn:"배우는 과정",folio:"포폴 설명"},어디=h=>이름표[(h||"").split(/[-/]/)[0]]?h.split(/[-/]/)[0]:"home";
 let nowPage="home",timer,tr=0,st=0,mw=0,ms=0,그린과정=-1;
@@ -22,12 +22,17 @@ function 배우기(t,s){tr=과정[t]?t:0;const c=과정[tr];st=c.단계[s]?s:0;i
   const q=c.단계[st],g=q.그림;[...$("#lt").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===tr));document.querySelectorAll(".stp button").forEach((b,i)=>{i===st?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current")});const B=$(".stp"),now=B.children[st];B.scrollLeft=now.offsetLeft-B.offsetLeft-40;
   $("#les").innerHTML=`<div><button class="bigp" data-zoom="${big(g.파일)}" aria-label="크게 보기"><img src="${big(g.파일)}" width="${g.w}" height="${g.h}" alt="${q.결과} 예시"></button><p class="by">${g.이름} 작품</p></div><div class="note"><p class="eye">${st+1}단계 · ${q.제목}</p><h2>${q.글}</h2><ul>${q.배움.map(x=>`<li>${x}</li>`).join("")}</ul><div class="out"><small>직접 만드는 것</small><b>${q.결과}</b></div><button class="btn o" data-book="${책(g.책)}" data-leaf="${g.장}">이 포폴 넘겨 보기</button></div>`;
   $("#lsay").textContent=c.진로+" "+(st+1)+" / "+c.단계.length;$("#prevS").textContent=st?"이전":"완성한 웹툰으로";$("#nextS").textContent=st<c.단계.length-1?"다음: "+c.단계[st+1].제목:"포폴 설명 보기";const n=c.단계[st+1];if(n)new Image().src=big(n.그림.파일)}
-$("#prevS").onclick=()=>go(st?`learn/${tr}/${st-1}`:"");$("#nextS").onclick=()=>go(st<과정[tr].단계.length-1?`learn/${tr}/${st+1}`:"folio");$("#nextH").onclick=()=>go(`learn/${tr}/${st}`);
+$("#prevS").onclick=()=>go(st?`learn/${tr}/${st-1}`:"");$("#nextS").onclick=()=>go(st<과정[tr].단계.length-1?`learn/${tr}/${st+1}`:tr?"folio-j":"folio");$("#nextH").onclick=()=>go(`learn/${tr}/${st}`);
 function make(w,i){const L=웹툰.완성과정[mw=w].단계;ms=i;const q=L[i],m=$(".mk .bigp img");m.src=big(q.파일);m.alt=q.제목;[...$("#mw").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===w));
   $(".mk ol").innerHTML=L.map((x,j)=>`<li><button data-m="${j}" aria-pressed="${j===i}"><img src="${small(x.파일)}" alt=""><span><b>${j+1}. ${x.제목}</b><small>${x.글}</small></span></button></li>`).join("");$(".mk .btn").textContent=i<L.length-1?"다음 단계":"처음 단계부터 다시";L.forEach(x=>new Image().src=big(x.파일))}
 // 포폴 설명
 const 맡은일=[["작가","이야기와 그림을 맡습니다. 끝까지 완성한 원고가 가장 중요합니다"],["선화","밑그림 위에 깔끔한 선을 긋습니다. 인물, 배경, 움직임을 고르게 보여줍니다"],["채색","색과 빛으로 분위기를 만듭니다. 완성까지의 과정과 여러 장르를 보여줍니다"],["PD","작품을 기획하고 일정과 원고를 챙깁니다. 작품 분석, 콘티, 일정표를 보여줍니다"]];
-$("#fbody").innerHTML=`<section class="sec">${맡은일.map(([t,g])=>`<div class="role"><div><h3>${t}</h3><p>${g}</p></div><div class="grid">${포트폴리오.한권.map((b,i)=>b.맡은일===t?tome(b,i):"").join("")}</div></div>`).join("")}</section>`;
+let 준비중="진학",그린포폴="";
+const 포폴글={진학:["진학포폴은 이렇게 만듭니다","웹툰학과 진학을 준비하며 만든 포트폴리오입니다. 누르면 처음부터 끝까지 넘겨 볼 수 있습니다."],취업:["취업포폴은 맡을 일에 맞춥니다","웹툰 회사에서 맡을 일에 따라 담는 작품이 다릅니다. 누르면 처음부터 끝까지 넘겨 볼 수 있습니다."]};
+const 진학글=()=>`<section class="sec"><h2>수강생의 진학포폴</h2><div class="grid adm">${포트폴리오.한권.map((b,i)=>b.구분==="진학"?tome(b,i):"").join("")}</div></section><section class="sec"><h2>진학포폴에 담은 것</h2><p class="lead">위 포폴에서 뽑은 예시입니다. 학교마다 내는 작품의 종류와 장수가 다르니 모집 요강을 꼭 확인하세요</p><div class="ord">${포트폴리오.진학구성.map((q,i)=>`<button data-book="${책(q.책)}" data-leaf="${q.장}"><span class="im"><img loading="lazy" src="${small(q.파일)}" alt=""></span><b><i>${i+1}</i>${q.제목}</b><p>${q.글}</p></button>`).join("")}</div></section>`;
+const 취업글=()=>`<section class="sec">${맡은일.map(([t,g])=>`<div class="role"><div><h3>${t}</h3><p>${g}</p></div><div class="grid">${포트폴리오.한권.map((b,i)=>b.맡은일===t?tome(b,i):"").join("")}</div></div>`).join("")}</section>`;
+["진학","취업"].forEach(k=>{const b=el("button","",k+"포폴");b.onclick=()=>go(k==="진학"?"folio":"folio-j");$("#fk").append(b)});
+function 포폴보기(){[...$("#fk").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===준비중+"포폴"));if(그린포폴===준비중)return;그린포폴=준비중;$("#fh").textContent=포폴글[준비중][0];$("#fp").textContent=포폴글[준비중][1];$("#fbody").innerHTML=준비중==="진학"?진학글():취업글()}
 $("#prevF").onclick=()=>go(`learn/${tr}/${st}`);$("#nextF").onclick=()=>{const j=$("#jobF");j?j.click():go("")};
 // 크게 보기, 넘겨 보기, 읽기
 let zset=[],zi=0;
@@ -47,10 +52,10 @@ $("#zoom").onclick=e=>{const b=e.target.id;if(b==="zclose")$("#zoom").hidden=tru
 addEventListener("keydown",e=>{const k=e.key;if(!$("#read").hidden){if(k==="Escape")$("#read").hidden=true;return}if(!$("#zoom").hidden){if(k==="Escape")$("#zoom").hidden=true;else if(k==="ArrowRight")zflip(1);else if(k==="ArrowLeft")zflip(-1);return}if(!$("#book").hidden){if(k==="Escape")$("#book").hidden=true;else if(k==="ArrowRight")leaf(bp+1);else if(k==="ArrowLeft")leaf(bp-1);return}
   if(!$("#learn").hidden){if(k==="ArrowRight")$("#nextS").click();else if(k==="ArrowLeft")$("#prevS").click()}});
 // 순서 표시줄
-[["완성한 웹툰",()=>""],["배우는 과정",()=>`learn/${tr}/${st}`],["포폴 설명",()=>"folio"]].forEach(([t,h],i)=>{const b=el("button","",`${i+1}<i style="font-style:normal">&nbsp;${t}</i>`);b.onclick=()=>go(h());$("#flow").append(b)});
+[["완성한 웹툰",()=>""],["배우는 과정",()=>`learn/${tr}/${st}`],["포폴 설명",()=>준비중==="취업"?"folio-j":"folio"]].forEach(([t,h],i)=>{const b=el("button","",`${i+1}<i style="font-style:normal">&nbsp;${t}</i>`);b.onclick=()=>go(h());$("#flow").append(b)});
 $("#reset").onclick=$(".logo").onclick=()=>{tr=st=0;go("")};
-const 작품모음=()=>[...웹툰.읽기.map((w,i)=>({이름:w.제목,글:w.이름+" · 완성한 웹툰",그림:w.표지,해시:"읽기"+i,가기:()=>{const f=()=>read(i);if(nowPage==="home")f();else{location.hash="home";setTimeout(f,80)}}})),...포트폴리오.한권.map((b,i)=>({이름:b.제목,글:b.이름+" · "+b.맡은일+" 포폴",그림:b.표지,해시:"folio-"+i,가기:()=>go(`folio/${i}`)}))];
+const 작품모음=()=>[...웹툰.읽기.map((w,i)=>({이름:w.제목,글:w.이름+" · 완성한 웹툰",그림:w.표지,해시:"읽기"+i,가기:()=>{const f=()=>read(i);if(nowPage==="home")f();else{location.hash="home";setTimeout(f,80)}}})),...포트폴리오.한권.map((b,i)=>({이름:b.제목,글:b.구분+"포폴"+(b.맡은일?" · "+b.맡은일:"")+(b.이름?" · "+b.이름:""),그림:b.표지,해시:"folio-"+i,가기:()=>go(`folio/${i}`)}))];
 function route(){const [k,a,b]=location.hash.slice(1).split("-");["zoom","read","book"].forEach(x=>$("#"+x).hidden=true);const page=어디(k),같은=nowPage===page&&page==="learn"&&그린과정===(+a||0);nowPage=page;Object.keys(이름표).forEach(i=>$("#"+i).hidden=i!==page);$("#reset").hidden=page==="home";
   [...document.querySelectorAll("#flow button")].slice(0,3).forEach((x,i)=>{Object.keys(이름표)[i]===page?x.setAttribute("aria-current","step"):x.removeAttribute("aria-current")});
-  if(page==="learn")배우기(+a||0,+b||0);if(!같은)scrollTo(0,0);else if(scrollY>$("#lbody").offsetTop)$("#lbody").scrollIntoView();if(page==="folio"&&a&&포트폴리오.한권[a])openBook(+a,+b||0)}
+  if(page==="learn")배우기(+a||0,+b||0);if(!같은)scrollTo(0,0);else if(scrollY>$("#lbody").offsetTop)$("#lbody").scrollIntoView();if(page==="folio"){준비중=a==="j"?"취업":포트폴리오.한권[a]?.구분||"진학";포폴보기()}if(page==="folio"&&a&&포트폴리오.한권[a])openBook(+a,+b||0)}
 addEventListener("hashchange",route);route();
