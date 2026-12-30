@@ -32,7 +32,7 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
 @media(max-width:1560px){.top .logo,.top .gp span.fl{display:none}}
 @media(max-width:1240px){.top .tl span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .tl{min-width:44px;justify-content:center}.top{gap:8px}}
 @media(max-width:760px){.top>.tl:not(.bk),#reset{display:none!important}.top{gap:10px}.top .works button{font-size:14px}#tm .sj2{grid-template-columns:1fr 1fr;gap:10px}#tm .sj2 a{padding:12px 14px}#tm .sj2 b{font-size:17px}#tm .sj2 small{font-size:14px}#tm .ls{grid-template-columns:1fr 1fr}#pt .tb span{font-size:14px}#pt .tb svg{display:none}#pt{gap:2px;padding:6px 8px}#bhead .full{display:none}}
-@media(max-width:1000px){.top #flow button:not([aria-current]) i{display:none}}@media(max-width:760px){.top .works,.top .works .gp{gap:9px}.top .works .gp:not(#flow){display:none}}@media(max-width:380px){.top{gap:6px;padding-inline:12px}.tb.sj{padding:0 10px;font-size:14px}}`));
+@media(max-width:1080px){.top #flow button:not([aria-current]) i{display:none}}@media(max-width:760px){.top .works,.top .works .gp{gap:9px}.top .works .gp:not(#flow){display:none}}@media(max-width:380px){.top{gap:6px;padding-inline:12px}.tb.sj{padding:0 10px;font-size:14px}}`));
 
   // 뒤로: 확대한 곳이 있으면 먼저 풀고, 없으면 바로 전에 보던 화면으로 갑니다. 처음 연 화면이면 상담 홈으로 갑니다.
   let 길 = []; try { 길 = JSON.parse(sessionStorage.상담길 || "[]"); } catch {}
@@ -52,7 +52,7 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
   const 판 = 만들기("div", "", "<div></div>"); 판.id = "tm"; 판.hidden = true; document.body.append(판); 판.onclick = e => { if (e.target === 판) 닫기(); };
   function 닫기() { 판.hidden = true; document.querySelectorAll(".top [aria-expanded]").forEach(b => b.setAttribute("aria-expanded", false)); }
   const 작품들 = () => typeof lists !== "undefined" && typeof 주소이름 !== "undefined"
-    ? 작품.map(p => { const c = when(p), i = lists[c].indexOf(p.이름); return { 이름: p.이름, 글: p.과정, 그림: p.애프터[0].파일, 바탕: p.애프터[0].바탕, 해시: `${주소이름[c]}-${i}`, 가기: () => go(`${c}/${i}`) }; })
+    ? 작품.map(p => { const c = when(p), i = lists[c].indexOf(p.이름); return { 이름: p.이름, 글: p.과정, 그림: p.애프터[0].파일, 바탕: p.애프터[0].바탕, 해시: `${주소이름[c]}-${i}`, 가기: () => go(`${c}/${i}`) }; }).concat(포트폴리오.한권.map((b, i) => ({ 이름: b.제목, 글: `${b.분야 || "게임원화"} 포폴${b.이름 ? " · " + b.이름 : ""}`, 그림: b.표지, 해시: `folio-${b.분야 ? 1 : 0}-${i}`, 가기: () => go(`folio/${b.분야 ? 1 : 0}/${i}`) })))
     : [["work", 작품], ["folio", 포폴]].flatMap(([k, L]) => L.map((w, i) => ({ 이름: w.제목, 글: `${w.이름}${k === "folio" ? " · 포폴 설명" : ""}`, 그림: (w.표지 || w.단계.at(-1)).그림.파일, 해시: `${k}-${i}`, 가기: () => go(`${k}-${i}`) })));
   function 열기(m, b) {
     if (!판.hidden && 판.dataset.m === m) return 닫기(); 닫기(); 판.dataset.m = m; b.setAttribute("aria-expanded", true);
@@ -64,24 +64,30 @@ body.onjob main:not(#job),body.onjob .bot,body.onjob .chap{display:none!importan
   }
 
   // 채용 역량: 하는 일, 필수 역량, 우대 역량을 보여주고, 누르면 그 능력이 보이는 수강생 작품으로 갑니다.
-  const 역량 = typeof 채용 !== "undefined" && 채용[지금], 역량중 = () => !!역량 && location.hash === "#job";
+  // 과목 하나에 분야가 여럿이면(드로잉의 게임원화와 웹툰) 채용.js에 목록으로 적습니다. 주소는 #job, #job-1 순서입니다.
+  const 역량 = typeof 채용 !== "undefined" && 채용[지금] && [채용[지금]].flat(), 역량중 = () => !!역량 && /^#job(-\d+)?$/.test(location.hash), 분야번호 = () => { const n = +(location.hash.split("-")[1] || 0); return 역량[n] ? n : 0; };
   const 찾기 = ([칸, 무엇, 단계]) => {
     if (칸 === "part") { const i = 배움.findIndex(x => x.제목 === 무엇), x = 배움[i], h = x.한권보기, g = h ? 포트폴리오.한권[h.책].장[h.장[0].장 - 1] : find(x.대표).애프터[0]; return { 가기: () => go(`steps/${i}`), 그림: g.파일, 바탕: g.바탕 || "#fff", 글: `${무엇} 파트 보기` }; }
+    if (칸 === "book") { const i = 포트폴리오.한권.findIndex(x => x.제목 === 무엇), b = 포트폴리오.한권[i], n = b?.장.findIndex(x => x.글 === 단계); if (!b || n < 0) throw new Error(`채용.js의 포폴을 찾지 못했습니다: ${무엇} ${단계}`); return { 가기: () => go(`folio/1/${i}/${n}`), 그림: b.장[n].파일, 보기: "50% 50%", 글: `${b.이름}, ${단계.split(":")[0]} 보기` }; }
     const L = 칸 === "work" ? 작품 : 포폴, i = typeof 무엇 === "number" ? 무엇 : L.findIndex(x => x.제목 === 무엇), w = L[i], j = w.단계.findIndex(x => x.제목 === 단계), s = w.단계[j]; if (!s) throw new Error(`채용.js의 작품을 찾지 못했습니다: ${무엇} ${단계}`);
     return { 가기: () => go(w.단계.length > 1 ? `${칸}-${i}-${j}` : `${칸}-${i}`), 그림: s.그림.파일, 보기: s.보기, 글: `${w.이름}, ${w.제목.includes(w.이름) ? "" : w.제목 + " "}${s.제목} 보기` };
   };
   if (역량) {
     const J = 만들기("main"), 묶음 = (제목, 말, L, n) => { const 있음 = L.filter(x => x[2]), 없음 = L.filter(x => !x[2]); return `<section><h2>${제목}</h2><p class="lead">${말}</p>${있음.length ? `<div class="ab" style="--n:${n || 있음.length}">${있음.map(x => { const t = 찾기(x[2]); return `<button type="button" data-l="${L.indexOf(x)}"><span class="im${t.바탕 ? " ct" : ""}"${t.바탕 ? ` style="background:${t.바탕}"` : ""}><img loading="lazy" src="${small(t.그림)}" alt=""${t.보기 ? ` style="object-position:${t.보기}"` : ""}></span><b>${x[0]}</b><p>${x[1]}</p><u>${t.글}</u></button>`; }).join("")}</div>` : ""}<ul class="pl">${없음.map(x => `<li><b>${x[0]}</b><p>${x[1]}</p></li>`).join("")}</ul></section>`; };
     J.id = "job"; J.hidden = true;
-    J.innerHTML = `<div class="hd"><b class="k">채용 역량</b><h1>${역량.직업}가 되려면</h1><p>${역량.말}</p></div><section style="margin-top:0"><h2>하는 일</h2><ul class="do">${역량.하는일.map(x => `<li><b>${x[0]}</b><p>${x[1]}</p></li>`).join("")}</ul></section>`
-      + 묶음("필수 역량", "회사가 꼭 확인하는 능력입니다. 그림을 누르면 그 능력이 보이는 수강생 작품으로 갑니다.", 역량.필수) + 묶음("우대 역량", "없어도 지원할 수 있지만, 있으면 유리한 능력입니다.", 역량.우대, 3)
-      + (역량.더보기 ? `<section><h2>${역량.더보기[0]}</h2><p class="lead" style="margin-bottom:0">${역량.더보기[1]}</p><button type="button" class="btn">${역량.더보기[3]}</button></section>` : "")
-      + `<p class="src">2026년 11월 17일 기준으로 자세히 확인한 ${역량.직업} 채용공고 ${역량.공고}건에서 정리했습니다. 경력직 공고와 이미 마감된 공고도 들어 있으며, 회사와 시기에 따라 다릅니다. ${역량.덧붙임 || ""}</p>`;
-    [역량.필수, 역량.우대].forEach((L, i) => J.querySelectorAll("section")[i + 1].querySelectorAll("[data-l]").forEach(b => { b.onclick = 찾기(L[+b.dataset.l][2]).가기; }));
-    if (역량.더보기) J.querySelector(".btn").onclick = 찾기(["part", 역량.더보기[2]]).가기;
-    q(".curtain").before(J);
-    const b = 만들기("button", "", `4<i style="font-style:normal">&nbsp;채용 역량</i>`); b.type = "button"; b.onclick = () => { location.hash = "job"; }; q("#flow").append(b);
-    const 바꾸기 = () => { const on = 역량중(); J.hidden = !on; document.body.classList.toggle("onjob", on); if (on) { document.querySelectorAll(".works [aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "step"); q("#reset").hidden = false; } else b.removeAttribute("aria-current"); };
+    const 채우기 = n => {
+      const x = 역량[n]; if (J.dataset.n === String(n)) return; J.dataset.n = n;
+      J.innerHTML = `<div class="hd"><b class="k">채용 역량</b><h1>${x.직업}가 되려면</h1><p>${x.말}</p></div>${역량.length > 1 ? `<div class="pick" style="padding-inline:0"><strong>어떤 분야를 볼까요?</strong><div class="pills">${역량.map((y, k) => `<button type="button" data-j="${k}" aria-pressed="${k === n}">${y.분야}</button>`).join("")}</div></div>` : ""}<section style="margin-top:0"><h2>하는 일</h2><ul class="do">${x.하는일.map(y => `<li><b>${y[0]}</b><p>${y[1]}</p></li>`).join("")}</ul></section>`
+        + 묶음("필수 역량", "회사가 꼭 확인하는 능력입니다. 그림을 누르면 그 능력이 보이는 수강생 작품으로 갑니다.", x.필수, x.칸) + 묶음("우대 역량", "없어도 지원할 수 있지만, 있으면 유리한 능력입니다.", x.우대, 3)
+        + `<p class="src">${x.기준 || "2026년 11월 17일 기준으로"} 자세히 확인한 ${x.공고이름 || x.직업} 채용공고 ${x.공고}건에서 정리했습니다. 경력직 공고와 이미 마감된 공고도 들어 있으며, 회사와 시기에 따라 다릅니다. ${x.덧붙임 || ""}</p>`;
+      const S = [...J.querySelectorAll("section")]; [x.필수, x.우대].forEach((L, i) => S[i + 1].querySelectorAll("[data-l]").forEach(b => { b.onclick = 찾기(L[+b.dataset.l][2]).가기; }));
+      J.querySelectorAll("[data-j]").forEach(b => { b.onclick = () => { location.hash = +b.dataset.j ? "job-" + b.dataset.j : "job"; }; });
+    };
+    채우기(0); q(".curtain").before(J);
+    // 포폴 설명에서 보던 분야가 있으면 그 분야의 채용 역량을 엽니다
+    const b = 만들기("button", "", `${q("#flow").querySelectorAll("button").length + 1}<i style="font-style:normal">&nbsp;채용 역량</i>`); b.type = "button"; b.id = "jobF"; b.onclick = () => { const n = 역량.length > 1 && typeof ft !== "undefined" && /^#folio/.test(location.hash) ? ft : 0; location.hash = n ? "job-" + n : "job"; }; q("#flow").append(b);
+    if (typeof folioBar === "function") folioBar();
+    const 바꾸기 = () => { const on = 역량중(); J.hidden = !on; document.body.classList.toggle("onjob", on); if (on) { const n = 분야번호(), 새 = J.dataset.n !== String(n); 채우기(n); if (새) scrollTo(0, 0); document.querySelectorAll(".works [aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "step"); q("#reset").hidden = false; } else b.removeAttribute("aria-current"); };
     addEventListener("hashchange", 바꾸기); 바꾸기();
     // 포폴 설명 아래에 따로 있던 공고 글은 이 화면으로 모읍니다
     const 옛 = q("#extra .jobs")?.closest("section"); if (옛) { 옛.innerHTML = `<h2>회사는 이런 능력을 봅니다</h2><button type="button" class="btn" style="margin-top:18px">하는 일과 채용 역량 보기</button>`; 옛.querySelector("button").onclick = b.onclick; }
