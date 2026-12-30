@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>닉그라운드</title>
+<style>
+@font-face{font-family:"본문";src:url("../글꼴.woff") format("woff");font-weight:100 900}
+@font-face{font-family:"제목";src:url("../제목글꼴.woff") format("woff")}
+:root{--top:64px;--toc:50px;--bot:70px;--ease:cubic-bezier(.7,0,.2,1);--px:clamp(18px,4vw,72px);--ah:calc(100vh - var(--top) - var(--toc) - var(--bot) - 72px);
+--bg:#130b26;--fg:#fff;--soft:#cfc6e4;--line:rgba(255,255,255,.2);--ac:#5dd6f3;--ac2:#ff2e6e;--on:#130b26;
+--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' fill='none' stroke='%23fff' stroke-width='5'%3E%3Cpath d='M2 20h92M78 4l16 16-16 16'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{height:100%;background:var(--bg)}
+body{min-height:100%;color:var(--fg);font:500 17px/1.62 "본문","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(80% 90% at 0 100%,rgba(255,46,110,.2),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+img{display:block;max-width:100%}ul,ol{list-style:none;padding:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+[hidden]{display:none!important}
+h1,h2{font-family:"제목","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(36px,4.3vw,82px);line-height:1.14}
+h2{font-size:clamp(28px,min(3.1vw,5.6vh),54px);transform:skewX(-7deg);transform-origin:0 100%}
+/* 상단 메뉴, 목차, 하단 줄 */
+.top,.bot{position:fixed;left:0;right:0;z-index:20;display:flex;align-items:center;gap:28px;background:var(--bg)}
+.top{top:0;height:var(--top);padding-inline:clamp(18px,3vw,48px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.03em;white-space:nowrap}
+.works{display:flex;margin-left:auto;height:100%}
+.gp{display:flex;gap:clamp(12px,1.35vw,22px);height:100%}.gp+.gp{position:relative;margin-left:clamp(14px,1.5vw,26px);padding-left:clamp(14px,1.5vw,26px)}
+.gp+.gp::before{content:"";position:absolute;left:0;top:50%;height:18px;margin-top:-9px;border-left:1px solid var(--line)}
+.gp span.fl{align-self:center;font-size:14px;font-weight:800;color:var(--ac);white-space:nowrap}
+.works button,.chap button{position:relative;display:flex;align-items:center;flex:none;font-size:15px;font-weight:700;opacity:.66;white-space:nowrap;transition:opacity .2s}
+.works button::after,.chap button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ac);transform:scaleX(0);transition:transform .3s var(--ease)}
+.works button:hover,.chap button:hover,.works [aria-current],.chap [aria-current=true]{opacity:1}.works [aria-current]::after,.chap [aria-current=true]::after{transform:none}
+.ask{flex:none;font-weight:700;font-size:15px;min-height:40px;padding:0 20px;border-radius:20px;background:var(--ac);color:var(--on);white-space:nowrap}
+.chap{position:fixed;top:var(--top);left:0;right:0;z-index:19;height:var(--toc);display:flex;gap:clamp(18px,2.4vw,38px);padding-inline:var(--px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line)}
+.chap::-webkit-scrollbar{display:none}.chap button{font-weight:600}.chap button::after{bottom:0}
+.bot{bottom:0;height:var(--bot);gap:26px;padding-inline:var(--px);border-top:1px solid var(--line)}
+.bot p{font-weight:700;margin-right:auto}.bot .btn{min-height:48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 28px;border-radius:27px;background:var(--ac);color:var(--on);font-weight:700;font-size:17px;white-space:nowrap;transition:filter .15s}.btn:hover{filter:brightness(1.1)}
+.btn.o{min-height:48px;font-size:16px;background:none;color:var(--fg);border:1px solid var(--ac);align-self:flex-start}.btn.o:hover{background:var(--ac);color:var(--on);filter:none}
+.kk{font-weight:700;font-size:17px;min-height:44px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;white-space:nowrap}.kk:hover{color:var(--ac)}
+.curtain{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--ac);color:var(--on);font:400 clamp(44px,9vw,150px)/1.1 "제목",sans-serif;clip-path:inset(100% 0 0 0);pointer-events:none;text-align:center}
+.curtain.in{clip-path:inset(0);transition:clip-path .26s var(--ease)}.curtain.out{clip-path:inset(0 0 100% 0);transition:clip-path .3s var(--ease)}
+/* 분석 글 */
+.note{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.eye{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;color:var(--ac);white-space:nowrap}.eye::after{content:"";flex:1;height:1px;background:var(--line)}
+.note>p:not(.eye){color:var(--soft)}
+.pts{border-top:1px solid var(--line)}.pts li{border-bottom:1px solid var(--line)}
+.pts button,.pts li>div{display:grid;grid-template-columns:56px 1fr;gap:0 16px;align-items:center;width:100%;padding:clamp(7px,1.1vh,12px) 6px;transition:background .2s,padding .2s}
+.pts button:hover,.pts button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 14%,transparent);padding-left:14px}
+.pts .crop{width:56px;height:56px;background-repeat:no-repeat}
+.pts p{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline;line-height:1.45}.pts i{font:400 20px/1 "제목",sans-serif;color:var(--ac)}.pts b{font-weight:700;font-size:17px}.pts small{grid-column:2;font-size:15px;color:var(--soft)}
+.pts .was i{color:var(--ac2)}
+.tip{font-size:14px;color:var(--soft)}
+
+/* 닉그라운드 화면 */
+main{padding:var(--top) var(--px) calc(var(--bot) + 40px)}main>.in{max-width:1560px;margin:auto}
+.hd{padding:clamp(22px,4vh,44px) 0 clamp(18px,3vh,30px)}.hd .k{font-weight:700;font-size:16px;color:var(--ac)}.hd h1{margin:4px 0 8px;font-size:clamp(34px,min(4vw,7.4vh),72px)}.hd p{color:var(--soft);max-width:64em}
+h2{transform:none}
+/* 1 출시한 게임 */
+.stage{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);background:#1d1433}.stage .pic{display:block;width:100%;cursor:zoom-in;overflow:hidden}.stage img{width:100%;height:100%;aspect-ratio:2.15;max-height:calc(100vh - 440px);min-height:250px;object-fit:cover}
+.cap{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:22px clamp(20px,2.4vw,40px)}.cap .g{font-weight:700;font-size:15px;color:var(--ac)}.cap h2{font-size:clamp(26px,2.5vw,42px)}.cap .d{font-weight:700;font-size:19px}.cap .t{color:var(--soft)}.cap div{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.cap a.btn{color:var(--on);text-decoration:none;min-height:48px;font-size:16px}
+.reel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px clamp(18px,2vw,30px);margin-top:20px}.reel h3{font:700 16px/1.4 "본문",sans-serif;margin-bottom:8px}.reel section>div{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:10px}.reel img{width:100%;aspect-ratio:2.15;object-fit:cover}.reel button{font-size:15px;font-weight:700;line-height:1.35}.reel button span{display:block;overflow:hidden;margin-bottom:6px;outline:0 solid var(--ac);outline-offset:-4px;position:relative}.reel button:hover,.reel [aria-pressed=true]{color:var(--ac)}.reel [aria-pressed=true] span,.reel button:hover span{outline-width:4px}
+/* 2 창업까지 */
+.road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}.road li{display:flex;flex-direction:column;height:calc(clamp(220px,33vh,300px) + var(--i)*clamp(14px,3vh,30px));padding:18px clamp(12px,1.2vw,22px);background:#2387c9;color:#fff}.road li:nth-child(2){background:#1e74ae}.road li:nth-child(3){background:#195f91}.road li:nth-child(n+4){background:#5b2d8a}.road li:nth-child(5){background:#8a2a80}.road li:last-child{background:var(--ac2);color:var(--on)}
+.road i{font:400 22px/1 "제목",sans-serif;opacity:.85}.road h2{font-size:clamp(20px,1.75vw,30px);margin:8px 0 8px}.road p{font-size:16px;line-height:1.5;font-weight:600}
+.who{display:grid;grid-template-columns:1fr 1fr}.who div{padding:14px clamp(12px,1.2vw,22px);border-top:4px solid var(--ac)}.who div+div{border-color:var(--ac2)}.who b{display:block;font-size:20px}.who span{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.two div{padding:18px 22px;background:#1d1433}.two b{display:block;font-size:20px}.two p{color:var(--soft)}
+/* 3 지원 내용 */
+.off{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.off li{display:flex;flex-direction:column;background:#1d1433}.off .q{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;padding:12px 18px 12px 14px;background:var(--ac);color:var(--on);font-weight:800;font-size:19px;line-height:1.35;min-height:112px}.off li:nth-child(even) .q{background:#d9c8ff}.off svg{display:block;width:104px}.off .a{padding:16px 20px 20px}.off h2{font-size:clamp(22px,1.8vw,30px);margin-bottom:4px}.off .a p{font-size:17px;line-height:1.55}
+.tipb{margin-top:18px;font-size:15px;color:var(--soft)}
+/* 4 멘토진 */
+.men{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}.men li{display:grid;grid-row:span 3;grid-template-rows:subgrid;background:#1d1433}.men .p{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;padding:18px 18px 0}.men img{width:132px;height:160px;object-fit:cover;object-position:50% 12%;background:#fff}.men h2{font-size:clamp(22px,1.9vw,32px)}.men small{font-size:15px;color:var(--soft)}.men .p p{color:var(--ac);font-weight:700;line-height:1.4;margin-top:4px}
+.men .c{padding:14px 18px 18px}.men .c b{display:block;font-size:18px;line-height:1.4;margin-bottom:6px}.men .c p{font-size:16px;line-height:1.5;color:var(--soft)}.men .c p+p{margin-top:4px}.men .h{padding:16px 18px 18px;background:var(--ac);color:var(--on)}.men .h b{font-size:19px}.men .h p{padding-top:7px;margin-top:7px;border-top:1px solid rgba(19,11,38,.25);font-weight:600;line-height:1.45}
+/* 5 자주 묻는 질문 */
+.faq>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,70px);align-items:baseline;padding:clamp(14px,2.3vh,24px) 0;border-top:1px solid var(--line)}.faq dt{font:400 clamp(21px,1.8vw,30px)/1.3 "제목",sans-serif}.faq dd{margin:0;font-size:18px}
+#zoom{position:fixed;inset:0;z-index:60;background:#0b0716;display:grid;place-items:center;overflow:auto}#zoom img{max-width:100vw;max-height:100vh}#zoom #zclose{position:fixed;right:18px;top:14px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ac);color:var(--on);font-weight:700}
+@media(min-width:1101px) and (max-height:860px){main{padding-bottom:calc(var(--bot) + 14px)}.hd{padding:16px 0 14px}.hd h1{margin:0 0 4px;font-size:44px}.stage img{max-height:calc(100vh - 478px);min-height:220px}.reel{margin-top:14px}
+.road li{height:calc(212px + var(--i)*16px);padding-top:14px}.road p{font-size:15px}.who div{padding-block:9px}.two{margin-top:10px}.two div{padding:12px 20px}
+.off{gap:14px}.off .q{min-height:84px;grid-template-columns:78px minmax(0,1fr);padding-block:8px}.off svg{width:78px}.off .a{padding:11px 18px 13px}.off .a p{font-size:16px;line-height:1.5}.tipb{margin-top:10px}
+.men .p{padding-top:14px}.men img{width:98px;height:116px}.men .p{grid-template-columns:98px minmax(0,1fr)}.men .c{padding:10px 18px 12px}.men .c p{font-size:15px;line-height:1.42}.men .h{padding:11px 18px 13px}.men .h p{padding-top:5px;margin-top:5px;font-size:16px}}
+@media(min-width:1101px){#road .hd{padding-bottom:0}#road .road{margin-top:-20px}}
+@media(max-width:1100px){.men{grid-template-columns:1fr;gap:18px}.men li{grid-row:auto;grid-template-rows:auto}.off{grid-template-columns:1fr 1fr}.road{grid-template-columns:repeat(3,minmax(0,1fr))}.road li{height:auto;min-height:230px}.who{display:none}.road li:nth-child(1)::before,.road li:nth-child(4)::before{content:"수업에서";font-weight:800;margin-bottom:8px}.road li:nth-child(4)::before{content:"닉그라운드에서"}.road li:nth-child(2)::before,.road li:nth-child(3)::before,.road li:nth-child(5)::before,.road li:nth-child(6)::before{content:"\00a0";margin-bottom:8px}}
+@media(min-width:901px){.stage{min-height:min(calc(100vh - 478px),460px)}.stage .pic{position:relative;height:100%}.stage .pic img{position:absolute;inset:0;max-height:none;min-height:0;aspect-ratio:auto}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.stage img{max-height:none;min-height:0}}
+@media(max-width:760px){.bot p{display:none}.bot{justify-content:space-between}.reel,.two,.off,.road{grid-template-columns:minmax(0,1fr)}.road li{min-height:0}.road li:nth-child(n)::before{display:none}.road li:nth-child(1)::before,.road li:nth-child(4)::before{display:block}.faq>div{grid-template-columns:minmax(0,1fr);gap:6px}.reel button{font-size:16px}.bot .btn{padding:0 20px;flex:1}}
+</style></head><body>
+<header class="top"><button class="logo" aria-label="처음 화면으로">SBS<span>아카데미게임학원</span></button><nav class="works" aria-label="상담 순서"><div class="gp" id="flow"><span class="fl">상담 순서</span></div></nav><button class="ask" id="reset">처음으로</button></header>
+<main id="home" hidden><div class="in"><div class="hd"><b class="k">닉그라운드 NIC GROUND</b><h1>수업에서 시작해서 내 스튜디오까지</h1><p>학원이 직접 진행하는 단 하나의 창업 프로젝트입니다. 게임 만드는 법을 가르치는 데서 끝내지 않고, 스팀 출시와 창업까지 돕습니다.</p></div><div class="stage" id="stage"></div><div class="reel" id="reel"></div></div></main>
+<main id="road" hidden><div class="in"><div class="hd"><b class="k">창업까지의 길</b><h1>수업이 창업으로 이어집니다</h1><p>수업에서 게임을 완성하면, 그다음은 닉그라운드가 이어받습니다.</p></div><ol class="road" id="steps"></ol><div class="who"><div><b>학원 수업</b><span>기초부터 내 게임 완성까지</span></div><div><b>닉그라운드</b><span>선발된 프로젝트의 출시와 창업 지원</span></div></div><div class="two"><div><b>취업을 선택해도 됩니다</b><p>수업에서 만든 게임은 취업포폴이 됩니다. SBS 취업센터에서 이력서와 면접, 채용 연계를 돕습니다.</p></div><div><b>선발을 거칩니다</b><p>수강만으로 자동으로 이어지지는 않습니다. 만든 게임으로 참여 검토를 받아야 합니다.</p></div></div></div></main>
+<main id="help" hidden><div class="in"><div class="hd"><b class="k">지원 내용</b><h1>혼자 막히는 일, 여섯 가지를 돕습니다</h1><p>게임을 만들다 보면 이런 고민이 생깁니다. 어떤 부분이 가장 걱정되세요?</p></div><ul class="off" id="off"></ul><p class="tipb">선발된 프로젝트의 개발 단계와 필요한 부분에 따라 지원 내용을 검토합니다.</p></div></main>
+<main id="mentor" hidden><div class="in"><div class="hd"><b class="k">멘토진</b><h1>첫 회사에도 자문단이 있습니다</h1><p>닉그라운드 참여 프로젝트에 맞춰 게임 기획부터 국내외 출시 전략까지 멘토링을 지원합니다.</p></div><ul class="men" id="men"></ul></div></main>
+<main id="ask" hidden><div class="in"><div class="hd"><b class="k">자주 묻는 질문</b><h1>시작하기 전에 많이 묻는 것</h1></div><dl class="faq" id="faq"></dl></div></main>
+<div class="bot"><p id="say"></p><button class="kk" id="prev"></button><button class="btn" id="next"></button></div>
+<div class="curtain" aria-hidden="true"></div>
+<div id="zoom" role="dialog" aria-label="크게 보기" hidden><img alt=""><button id="zclose">닫기</button></div>
+<script type="module">
+import { 입장 } from "../auth.js";
+await 입장();
+for (const f of ["../locked/nicground/data.js", "app.js", "../자료목록.js", "../채용.js", "../tools.js"]) await new Promise((ok, no) => { const e = document.createElement("script"); e.src = f; e.onload = ok; e.onerror = no; document.body.append(e); })
+  .catch(() => { document.body.innerHTML = '<p style="padding:14vh 8vw;font-size:24px">작품을 불러오지 못했습니다. 새로고침해 주세요. 계속 안 되면 원장님께 알려 주세요.</p>'; throw new Error(f); });
+</script></body></html>
