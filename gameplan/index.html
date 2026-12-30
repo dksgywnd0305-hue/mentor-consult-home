@@ -243,9 +243,12 @@ dl{display:grid;gap:10px}dt{font-weight:700;font-size:14px;color:var(--ac)}dd{ma
 #procs{grid-template-columns:1.5fr 1fr 1fr}
 @media(max-width:900px){#procs{grid-template-columns:1fr 1fr}}
 #dones{gap:30px 18px}
+
+@media(min-width:901px){#dones{grid-template-columns:repeat(6,1fr)}#dones .tile{grid-column:span 2}#dones .tile:nth-child(n+4){grid-column:span 3}#dones .tile:nth-child(n+4) .im{aspect-ratio:2.2}}
+@media(max-width:900px){#dones .tile:last-child{grid-column:1/-1}}
 </style></head><body>
 <header class="top"><button class="logo" aria-label="처음 화면으로">SBS<span>아카데미게임학원</span></button><nav class="works" aria-label="상담 순서"><div class="gp" id="flow"><span class="fl">상담 순서</span></div></nav><button class="ask" id="reset">처음으로</button></header>
-<main id="home"><div class="hd"><b class="k">게임기획</b><h1>생각이 게임이 되기까지</h1><p>수강생이 쓴 기획서입니다. 누르면 아이디어가 어떻게 게임이 되는지 볼 수 있습니다.</p></div><div id="procs"></div><section class="more"><h2>진학포폴과 취업포폴</h2><div id="dones"></div></section></main>
+<main id="home"><div class="hd"><b class="k">게임기획</b><h1>생각이 게임이 되기까지</h1><p>수강생이 쓴 기획서입니다. 누르면 아이디어가 어떻게 게임이 되는지 볼 수 있습니다.</p></div><div id="procs"></div><section class="more"><h2>작업물과 포폴 더 보기</h2><div id="dones"></div></section></main>
 <main id="show" hidden><div class="ttl"><div><h1 id="ttl"></h1><p id="sub"></p></div><div id="who"></div></div><div id="view"></div><nav id="rail" aria-label="단계"></nav><div id="extra" hidden></div></main>
 <div class="bot" id="homebar"><p>어떤 작품이 궁금하세요?</p><button class="btn" id="begin">첫 작품 과정 보기</button></div>
 <div class="bot" id="showbar" hidden><p id="bsay"></p><button class="kk" id="prev"></button><button class="btn" id="next"></button></div>

@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),big=f=>"../locked/gameplan/a/"+f,small=f=>"../locked/gameplan/t/"+f;
 const el=(t,c,h="")=>{const e=document.createElement(t);if(c)e.className=c;e.innerHTML=h;return e};
-const calm=matchMedia("(prefers-reduced-motion:reduce)"),과정작=작품.filter(w=>!w.묶음),완성작=[...작품.filter(w=>w.묶음),...포폴.filter(w=>w.구분)];
+const calm=matchMedia("(prefers-reduced-motion:reduce)"),과정작=작품.filter(w=>!w.묶음).slice(0,5),완성작=[...작품.filter(w=>!과정작.includes(w)),...포폴.filter(w=>w.구분)];
 const tag=w=>w.분야+(w.모작?" · 모작":""),kind=w=>w.구분?w.구분:`기획 과정 ${w.단계.length}단계`;
 const last=w=>w.표지||w.단계.at(-1),pic=(s,b)=>`<img ${b?"":'loading="lazy"'} src="${(b?big:small)(s.그림.파일)}" alt="${s.제목}" style="object-position:${s.보기||"50% 30%"}">`;
 let W=0,B=0,I=-1,mode="home",marked=-1,timer;
