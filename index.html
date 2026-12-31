@@ -51,10 +51,11 @@ div.tool .k{color:var(--soft)}
 @media(max-width:620px){:root{--top:54px}.logo span{display:none}nav{gap:18px}.soon,.tools{grid-template-columns:1fr}.card.key{height:380px}.card.key img{inset:12px 0 auto;width:100%;height:250px}.card.key .tx{align-self:stretch;padding-block:14px}.soon li+li{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<header class="top"><b class="logo">SBS<span>아카데미게임학원</span></b><nav aria-label="바로 가기"><a href="#subject">과목</a><a href="#project">닉그라운드</a><a href="#tool">상담 도구</a><a id="admin" href="admin.html" hidden>관리</a></nav></header>
+<header class="top"><b class="logo">SBS<span>아카데미게임학원</span></b><nav aria-label="바로 가기"><a href="#subject">과목</a><a href="#project">닉그라운드</a><a href="#special">특별함</a><a href="#tool">상담 도구</a><a id="admin" href="admin.html" hidden>관리</a></nav></header>
 <main>
 <section id="subject"><h1>어떤 과목을 상담하나요?</h1><p class="lead">과목을 누르면 상담 화면이 열립니다</p><div class="big" id="big"></div><ul class="soon" id="soon"></ul></section>
 <section id="project"><h2>창업까지 이어지는 프로젝트</h2><p class="lead">게임을 출시하거나 창업하고 싶은 분께 보여 주세요</p><div class="proj" id="proj"></div></section>
+<section id="special"><h2>수업 밖에서도 이어지는 경험</h2><p class="lead">다른 학원과 무엇이 다른지 묻는 분께 보여 주세요</p><div class="proj" id="spec"></div></section>
 <section id="tool"><h2>상담 도구</h2><p class="lead">과목 상담과 함께 쓰는 자료입니다</p><div class="tools" id="tools"></div></section>
 <footer id="me" hidden><span id="mail"></span><button id="out">로그아웃</button></footer>
 </main>
@@ -66,7 +67,7 @@ const $=s=>document.querySelector(s),열기=x=>`href="${x.링크}"${x.링크.sta
 try{sessionStorage.removeItem("상담길")}catch{}
 const 준비=과목.filter(x=>!x.링크);
 $("#big").innerHTML=과목.filter(x=>x.링크).map((x,i)=>`<a class="card${i?"":" key"}" ${열기(x)}><img src="${x.그림}" alt=""><div class="tx"><span class="k">${x.분야}</span><h3>${x.이름}</h3><p>${x.설명}</p></div></a>`).join("");
-$("#proj").innerHTML=프로젝트.map(x=>`<a class="pj" ${열기(x)}><div class="tx"><span class="k">${x.분야}</span><h3>${x.이름}</h3><p>${x.설명}</p></div><img src="${x.그림}" alt=""></a>`).join("");
+[["#proj",프로젝트],["#spec",특별함]].forEach(([칸,L])=>$(칸).innerHTML=L.map(x=>`<a class="pj" ${열기(x)}><div class="tx"><span class="k">${x.분야}</span><h3>${x.이름}</h3><p>${x.설명}</p></div><img src="${x.그림}" alt=""></a>`).join(""));
 $("#soon").innerHTML=준비.map(x=>`<li>${x.이름}<span class="wait">준비 중</span></li>`).join("");$("#soon").hidden=!준비.length;
 $("#tools").innerHTML=도구.map(x=>{const t=`<div class="im">${x.링크?`<img src="${x.그림}" alt="">`:'<span class="wait">준비 중</span>'}</div><span class="k">${x.언제}</span><h3>${x.이름}</h3><p>${x.설명}</p>`;return x.링크?`<a class="tool" ${열기(x)}>${t}</a>`:`<div class="tool">${t}</div>`}).join("");
 $("#mail").textContent=나.이름;$("#admin").hidden=!나.관리자;$("#out").onclick=나가기;$("#me").hidden=!나.이름;

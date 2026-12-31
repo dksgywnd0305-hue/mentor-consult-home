@@ -4,7 +4,7 @@
 (() => {
   const 설정 = window.상담홈 || {}, 뿌리 = new URL("./", document.currentScript.src);
   const 홈 = 설정.홈 || 뿌리.href, 지금 = 설정.지금 || location.pathname.split("/").filter(x => x && x !== "index.html").pop();
-  const 주소 = x => 설정.과목?.[x.링크] || new URL(x.링크, 뿌리).href, 열린과목 = [...과목, ...(typeof 프로젝트 === "undefined" ? [] : 프로젝트)].filter(x => x.링크), 이과목 = 열린과목.find(x => x.링크 === 지금 + "/");
+  const 주소 = x => 설정.과목?.[x.링크] || new URL(x.링크, 뿌리).href, 열린과목 = [...과목, ...(typeof 프로젝트 === "undefined" ? [] : 프로젝트), ...(typeof 특별함 === "undefined" ? [] : 특별함)].filter(x => x.링크), 이과목 = 열린과목.find(x => x.링크 === 지금 + "/");
   const q = s => document.querySelector(s), 만들기 = (t, c, h = "") => { const e = document.createElement(t); if (c) e.className = c; e.innerHTML = h; return e; };
   const 그림 = { 뒤: "M19 12H5M11 6l-6 6 6 6", 목록: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", 펜: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4", 전체: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" };
   const 단추 = (이름, 아이콘, f, c = "") => { const b = 만들기("button", "tb " + c, `${아이콘 ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${그림[아이콘]}"/></svg>` : ""}<span>${이름}</span>`); b.type = "button"; b.title = 이름; b.setAttribute("aria-label", 이름); b.onclick = e => { e.stopPropagation(); f(b); }; return b; };
